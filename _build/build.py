@@ -596,13 +596,21 @@ def resources_index():
   <div class="head"><h2>Worksheets</h2></div>
 {chr(10).join(worksheet_offer(k) for k in WORKSHEETS)}
  </section>
+ <section class="tight">
+  <div class="head"><h2>Tools</h2></div>
+  <div class="tbox">
+   <h3>Startup Financials</h3>
+   <p>A free tool that turns your assumptions into five years of projected financial statements, an income statement, a balance sheet and a cash flow statement, with breakeven, funding and tax estimates. The results are only as good as the assumptions behind them. It's a teaching model, not audited statements or tax, legal or accounting advice.</p>
+   <p><a class="btn coral" href="/resources/financial-statements/">Open the tool</a></p>
+  </div>
+ </section>
  <section>
   <div class="tbox soonbox">
    <h3>More on the way</h3>
    <p>A new worksheet comes with each episode, and short guides for hands-on steps will follow. New ones appear here first.</p>
   </div>
  </section>"""
-    return page("resources/index.html", "Resources | David Park PhD", "Free one-page worksheets for Evidence-Based Entrepreneurship, the free course from David Park PhD.", body, "Resources")
+    return page("resources/index.html", "Resources | David Park PhD", "Free worksheets and a free financial statements tool from David Park PhD.", body, "Resources")
 
 
 

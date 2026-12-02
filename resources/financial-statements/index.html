@@ -1,0 +1,211 @@
+<title>Startup Financials | David Park PhD</title>
+<meta name="description" content="A free tool from David Park PhD that turns your assumptions into five years of projected financial statements.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: a lab notebook page. The procedure (inputs, in the order a model is built) runs down the left; the analysis (answers, chart, statements) is pinned on the right, with the key answers marked in highlighter. */
+:root {
+  --paper: #fdfdfb; --grid: rgba(48, 92, 140, 0.075); --ink: #17202a; --ink-2: #46525e; --muted: #6b7681; --rule: #d9dee3;
+  --panel: #ffffff; --field: #f4f6f8; --pen: #1f4fa3; --pen-soft: rgba(31, 79, 163, 0.10); --red: #b8322a; --red-soft: rgba(184, 50, 42, 0.08);
+  --green: #2c7a4b; --green-soft: rgba(44, 122, 75, 0.09); --hl: rgba(255, 226, 77, 0.65); --line-a: #1f4fa3; --line-b: #8a95a1;
+  --font-body: "Barlow", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-head: "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", system-ui, sans-serif;
+  --r: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12171d; --grid: rgba(150, 180, 215, 0.06); --ink: #e7ecf1; --ink-2: #b9c3cc; --muted: #8e9aa6; --rule: #2b343e;
+    --panel: #171e26; --field: #1e2731; --pen: #8db1f2; --pen-soft: rgba(141, 177, 242, 0.14); --red: #f08377; --red-soft: rgba(240, 131, 119, 0.10);
+    --green: #74c996; --green-soft: rgba(116, 201, 150, 0.10); --hl: rgba(255, 210, 60, 0.30); --line-a: #8db1f2; --line-b: #6f7b87; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #12171d; --grid: rgba(150, 180, 215, 0.06); --ink: #e7ecf1; --ink-2: #b9c3cc; --muted: #8e9aa6; --rule: #2b343e;
+  --panel: #171e26; --field: #1e2731; --pen: #8db1f2; --pen-soft: rgba(141, 177, 242, 0.14); --red: #f08377; --red-soft: rgba(240, 131, 119, 0.10);
+  --green: #74c996; --green-soft: rgba(116, 201, 150, 0.10); --hl: rgba(255, 210, 60, 0.30); --line-a: #8db1f2; --line-b: #6f7b87; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; }
+.wrap { max-width: 1440px; margin: 0 auto; padding-inline: 20px; padding-block: 20px 56px; }
+h1, h2, h3, h4 { font-family: var(--font-head); font-weight: 600; line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: 34px; font-weight: 700; } h2 { font-size: 21px; } h3 { font-size: 18px; } h4 { font-size: 16px; color: var(--ink-2); }
+a { color: var(--pen); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.hl { background: linear-gradient(transparent 12%, var(--hl) 12%, var(--hl) 88%, transparent 88%); padding-inline: 3px; }
+.neg { color: var(--red); }
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); }
+.top .kicker { font-family: var(--font-head); font-size: 16px; color: var(--muted); font-weight: 500; }
+.top .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--ink-2); font-size: 14px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--rule); background: var(--panel); border-radius: 999px; padding: 3px 10px; font-size: 13px; }
+.note-example { font-size: 14px; color: var(--ink-2); margin: 10px 0 0; max-width: 90ch; }
+.btn { border: 1px solid var(--rule); background: var(--panel); border-radius: var(--r); padding: 6px 12px; cursor: pointer; }
+.btn:hover { border-color: var(--pen); color: var(--pen); }
+.btn.small { padding: 3px 9px; font-size: 13px; }
+.btn.primary { background: var(--pen); color: var(--panel); border-color: var(--pen); }
+.answers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.ans { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r); padding: 12px 14px; min-width: 0; }
+.ans .q { font-size: 14px; color: var(--ink-2); }
+.ans .a { font-family: var(--font-head); font-size: 32px; font-weight: 700; line-height: 1.15; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.ans .s { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.ans.key { border-color: var(--ink); }
+.ok { color: var(--green); }
+.evidence-bar { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 14px; color: var(--ink-2); }
+.meter { display: flex; width: 220px; max-width: 100%; height: 10px; border-radius: 5px; overflow: hidden; background: var(--field); }
+.meter span { display: block; height: 100%; } .m-obs { background: var(--green); } .m-est { background: var(--pen); } .m-unk { background: var(--muted); opacity: .55; }
+.warns { margin-top: 12px; display: grid; gap: 6px; }
+.warn { background: var(--red-soft); border-left: 3px solid var(--red); padding: 6px 10px; border-radius: 0 4px 4px 0; font-size: 14px; }
+.rulebox { margin-top: 12px; background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r); padding: 10px 14px; }
+.rulebox h3 { font-size: 17px; }
+.rulebox ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 3px; font-size: 14px; }
+.pass { color: var(--green); font-weight: 600; } .fail { color: var(--red); font-weight: 600; }
+.main { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 24px; margin-top: 22px; align-items: start; }
+.results { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); min-width: 0; }
+.proc { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.step { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r); }
+.step > summary { list-style: none; cursor: pointer; display: flex; gap: 10px; align-items: baseline; padding: 11px 14px; }
+.step > summary::-webkit-details-marker { display: none; }
+.step > summary .n { font-family: var(--font-head); font-weight: 700; color: var(--pen); font-size: 18px; min-width: 18px; }
+.step > summary .sum { margin-left: auto; font-size: 13px; color: var(--muted); text-align: right; }
+.step[open] > summary { border-bottom: 1px solid var(--rule); }
+.step .body { padding: 6px 14px 12px; display: flex; flex-direction: column; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--rule); }
+.field:last-child { border-bottom: 0; }
+.field > label, .field > .lab { font-size: 14px; }
+.field .ctl { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.field input[type="number"], .field input[type="text"], .field select { background: var(--field); border: 1px solid transparent; border-radius: 4px; padding: 5px 8px; width: 100px; text-align: right; font-variant-numeric: tabular-nums; }
+.field input[type="text"] { width: 190px; text-align: left; }
+.field select { width: 250px; text-align: left; max-width: 100%; }
+.field input:hover, .field select:hover { border-color: var(--rule); }
+.field .unit { font-size: 13px; color: var(--muted); min-width: 30px; }
+.yrs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; grid-column: 1 / -1; }
+.yrs.m12 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.yrs label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+.yrs input { width: 100% !important; }
+.ev { display: inline-flex; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.ev button { border: 0; background: transparent; padding: 2px 6px; font-size: 12px; cursor: pointer; color: var(--muted); }
+.ev button[aria-pressed="true"].o { background: var(--green); color: var(--panel); } .ev button[aria-pressed="true"].e { background: var(--pen); color: var(--panel); } .ev button[aria-pressed="true"].u { background: var(--muted); color: var(--panel); }
+.info { border: 1px solid var(--rule); background: transparent; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-family: var(--font-head); font-weight: 700; color: var(--pen); line-height: 1; padding: 0; flex: none; }
+.info[aria-expanded="true"] { background: var(--pen); color: var(--panel); border-color: var(--pen); }
+.guide { grid-column: 1 / -1; background: var(--pen-soft); border-left: 3px solid var(--pen); border-radius: 0 4px 4px 0; padding: 8px 10px; font-size: 13.5px; color: var(--ink-2); display: grid; gap: 4px; }
+.guide b { color: var(--ink); font-weight: 600; }
+.tbl-in { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 4px; }
+.tbl-in th { text-align: left; font-weight: 500; color: var(--muted); padding: 2px 4px; }
+.tbl-in td { padding: 2px 4px; }
+.tbl-in input[type="text"], .tbl-in input[type="number"], .tbl-in select { width: 100%; background: var(--field); border: 1px solid transparent; border-radius: 4px; padding: 4px 6px; font-variant-numeric: tabular-nums; }
+.tbl-in input.n { text-align: right; }
+.x { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 16px; }
+.add { margin-top: 6px; align-self: flex-start; font-size: 13px; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; padding: 8px 0; border-bottom: 1px dashed var(--rule); }
+.card { border: 1px solid var(--rule); border-radius: var(--r); margin-top: 8px; background: var(--paper); }
+.card > summary { list-style: none; cursor: pointer; padding: 8px 10px; display: flex; gap: 8px; align-items: center; }
+.card > summary::-webkit-details-marker { display: none; }
+.card > summary b { font-family: var(--font-head); font-size: 17px; font-weight: 600; }
+.card > summary .ty { font-size: 12.5px; color: var(--muted); }
+.card .cbody { padding: 0 10px 10px; display: flex; flex-direction: column; }
+.card .sub { font-family: var(--font-head); font-size: 15px; font-weight: 600; color: var(--muted); margin-top: 10px; }
+.card .what { font-size: 13px; color: var(--ink-2); padding: 4px 0 2px; }
+.card .row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.card .row label { font-size: 12.5px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+.card .row input, .card .row select { background: var(--field); border: 1px solid transparent; border-radius: 4px; padding: 4px 6px; font-variant-numeric: tabular-nums; }
+.card .row input[type="number"] { width: 96px; text-align: right; }
+.addrow { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.addrow select { background: var(--field); border: 1px solid var(--rule); border-radius: 4px; padding: 5px 8px; max-width: 100%; }
+textarea { width: 100%; min-height: 140px; background: var(--field); border: 1px solid var(--rule); border-radius: 4px; padding: 8px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--r); }
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--rule); padding: 6px 8px 0; }
+.tabs button { border: 0; background: transparent; padding: 8px 9px; cursor: pointer; font-family: var(--font-head); font-size: 16px; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.tabpanel { padding: 14px 16px 18px; min-width: 0; }
+.lede { color: var(--ink-2); max-width: 80ch; margin: 0 0 10px; }
+.chart-wrap { position: relative; } .chart-wrap svg { width: 100%; height: auto; display: block; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin: 4px 0 6px; }
+.legend .k { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--line-a); vertical-align: middle; margin-right: 6px; } .legend .k.b { border-top: 2px dashed var(--line-b); }
+.tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; }
+.callouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 18px; margin-top: 12px; }
+.callouts p { margin: 0; font-size: 14px; color: var(--ink-2); } .callouts b { color: var(--ink); }
+.tblhead { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin-top: 16px; }
+.scroll { overflow-x: auto; margin-top: 6px; }
+table.st { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+table.st th, table.st td { padding: 5px 8px; text-align: right; white-space: nowrap; }
+table.st th:first-child, table.st td:first-child { text-align: left; position: sticky; left: 0; background: var(--panel); white-space: normal; min-width: 210px; }
+table.st thead th { font-family: var(--font-head); font-size: 15px; font-weight: 600; border-bottom: 1.5px solid var(--ink); }
+table.st .yr { border-left: 1px solid var(--rule); } table.st td.yr { font-weight: 600; }
+table.st tr.sub td { color: var(--ink-2); } table.st tr.sub td:first-child { padding-left: 20px; }
+table.st tr.tot td { font-weight: 600; border-top: 1px solid var(--rule); }
+table.st tr.grand td { font-weight: 700; border-top: 1.5px solid var(--ink); }
+table.st tr.sec td { font-family: var(--font-head); font-size: 15px; font-weight: 600; color: var(--muted); padding-top: 12px; }
+table.st tr.chk td { color: var(--green); font-size: 12.5px; } table.st tr.memo td { color: var(--muted); font-style: italic; }
+table.st.wrap td { white-space: normal; text-align: left; }
+.view { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); }
+.view select { background: var(--field); border: 1px solid var(--rule); border-radius: 4px; padding: 4px 8px; max-width: 100%; }
+.copied { font-size: 13px; color: var(--green); }
+.rules { display: grid; gap: 8px; margin-top: 10px; }
+.rule { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 2px 12px; border-bottom: 1px dashed var(--rule); padding-bottom: 8px; font-size: 14px; }
+.rule .v { text-align: right; } .rule .src { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
+.status { display: inline-block; font-size: 11.5px; border-radius: 3px; padding: 0 5px; margin-left: 4px; border: 1px solid currentColor; }
+.status.v { color: var(--green); } .status.n { color: var(--red); } .status.s { color: var(--muted); }
+ul.plain { margin: 6px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; display: grid; gap: 4px; }
+.vcform { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px; }
+.vcform label { font-size: 12.5px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+.vcform input, .vcform select { background: var(--field); border: 1px solid transparent; border-radius: 4px; padding: 4px 6px; width: 120px; font-variant-numeric: tabular-nums; }
+.swing { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+.swing td { padding: 6px 6px; border-bottom: 1px dashed var(--rule); vertical-align: middle; }
+.swing .bar { height: 10px; background: var(--pen); border-radius: 0 3px 3px 0; min-width: 2px; } .swing .barwrap { width: 34%; }
+.confirm { background: var(--pen-soft); border-radius: 4px; padding: 8px 10px; font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.foot { margin-top: 28px; font-size: 13px; color: var(--muted); max-width: 95ch; }
+@media (max-width: 1120px) { .main { grid-template-columns: minmax(0, 1fr); } .results { position: static; order: -1; } .answers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .wrap { padding-inline: 16px; } .answers { grid-template-columns: minmax(0, 1fr); } .field { grid-template-columns: minmax(0, 1fr); }
+  .field .ctl { justify-content: flex-start; flex-wrap: wrap; } .field select, .field input[type="text"] { width: 100%; } h1 { font-size: 28px; } .yrs.m12 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="kicker" id="kicker">Startup financials &middot; <a href="/resources/" style="color:inherit">David Park PhD</a></div>
+      <h1 id="title">Harbor Goods</h1>
+    </div>
+    <div class="meta">
+      <span class="chip" id="typeChip">Consumer product</span>
+      <span class="chip" id="formChip">C corporation</span>
+      <span class="chip" id="locChip">New York</span>
+      <span class="chip" id="asofChip">Rules as of October 14, 2026</span>
+      <a class="btn" href="resources.html" target="_blank" rel="noopener" style="text-decoration:none">Official sources by state</a>
+      <button class="btn" id="reset" type="button">Reset to the example</button>
+    </div>
+  </header>
+  <p class="note-example" id="exampleNote">An illustrative example. Pick a template close to your business, then replace the numbers with yours. Everything recalculates as you type, and your entries stay in this browser only.</p>
+
+  <section class="answers" aria-label="Key answers">
+    <div class="ans key"><div class="q">Outside money the plan needs</div><div class="a"><span class="hl" id="aRaise">$0</span></div><div class="s" id="sRaise"></div></div>
+    <div class="ans"><div class="q">Lowest cash with your funding plan</div><div class="a" id="aLow">$0</div><div class="s" id="sLow"></div></div>
+    <div class="ans"><div class="q">Breakeven</div><div class="a" id="aBe">Month 0</div><div class="s" id="sBe"></div></div>
+    <div class="ans"><div class="q">Do the statements balance?</div><div class="a" id="aBal">Yes</div><div class="s" id="sBal"></div></div>
+  </section>
+  <div class="evidence-bar" id="evBar"></div>
+  <div class="warns" id="warns"></div>
+  <div id="ruleBox"></div>
+
+  <div class="main">
+    <form class="proc" id="proc" autocomplete="off" onsubmit="return false"></form>
+    <section class="results panel" aria-label="Results">
+      <div class="tabs" role="tablist" id="tabs">
+        <button role="tab" data-tab="cash">Cash</button><button role="tab" data-tab="is">Income statement</button><button role="tab" data-tab="bs">Balance sheet</button>
+        <button role="tab" data-tab="cf">Cash flow</button><button role="tab" data-tab="proj">Projections</button><button role="tab" data-tab="own">Funding and valuation</button>
+        <button role="tab" data-tab="tax">Taxes and rules</button><button role="tab" data-tab="asm">Assumptions</button><button role="tab" data-tab="swing">What moves it</button>
+      </div>
+      <div class="tabpanel" id="panel"></div>
+    </section>
+  </div>
+  <p class="foot">A teaching model, not tax, legal or investment advice. Federal rules and the rules of each state are applied as researched on October 14, 2026, simplified where the Taxes and rules tab says so, with 2026 rates used for later years until new figures are published. Confirm the legal form, registrations, securities rules and tax elections with a lawyer and a CPA.</p>
+</div>
+
+<script src="sources.js"></script>
+<script src="states.js"></script>
+<script src="engine.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>

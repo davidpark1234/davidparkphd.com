@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Official Sources by State</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: one notebook page of official links, a state picker and search on top, then each state as a section. */
+:root {
+  --paper: #fdfdfb; --grid: rgba(48, 92, 140, 0.075); --ink: #17202a; --ink-2: #46525e; --muted: #6b7681; --rule: #d9dee3;
+  --panel: #ffffff; --field: #f4f6f8; --pen: #1f4fa3; --hl: rgba(255, 226, 77, 0.65);
+  --font-body: "Barlow", "Avenir Next", "Segoe UI", system-ui, sans-serif; --font-head: "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #12171d; --grid: rgba(150, 180, 215, 0.06); --ink: #e7ecf1; --ink-2: #b9c3cc; --muted: #8e9aa6; --rule: #2b343e; --panel: #171e26; --field: #1e2731; --pen: #8db1f2; --hl: rgba(255, 210, 60, 0.30); color-scheme: dark; } }
+:root[data-theme="dark"] { --paper: #12171d; --grid: rgba(150, 180, 215, 0.06); --ink: #e7ecf1; --ink-2: #b9c3cc; --muted: #8e9aa6; --rule: #2b343e; --panel: #171e26; --field: #1e2731; --pen: #8db1f2; --hl: rgba(255, 210, 60, 0.30); color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { color: var(--ink); font-family: var(--font-body); font-size: 15.5px; line-height: 1.5; background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-inline: 20px; padding-block: 24px 64px; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 { font-size: 40px; font-weight: 700; } h2 { font-size: 26px; } h3 { font-size: 17px; color: var(--ink-2); margin-top: 14px; }
+a { color: var(--pen); } :focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+.top { border-bottom: 2px solid var(--ink); padding-bottom: 14px; }
+.kicker { font-family: var(--font-head); font-size: 16px; color: var(--muted); }
+.lede { color: var(--ink-2); max-width: 75ch; margin: 10px 0 0; }
+.hl { background: linear-gradient(transparent 12%, var(--hl) 12%, var(--hl) 88%, transparent 88%); padding-inline: 3px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin: 18px 0 6px; }
+.controls label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.controls select, .controls input { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 10px; min-width: 0; }
+.controls input { width: 260px; max-width: 100%; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 16px 20px; margin-top: 14px; min-width: 0; }
+ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 5px; }
+li { overflow-wrap: anywhere; }
+.agency { color: var(--muted); }
+.tag { display: inline-block; font-size: 12px; border: 1px solid var(--rule); border-radius: 3px; padding: 0 5px; margin-left: 4px; color: var(--muted); }
+.count { color: var(--muted); font-size: 14px; }
+.foot { margin-top: 28px; font-size: 13px; color: var(--muted); max-width: 85ch; }
+@media (max-width: 520px) { .wrap { padding-inline: 16px; } h1 { font-size: 32px; } .controls input { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">Startup financials &middot; resources</div>
+    <h1>Official sources by state</h1>
+    <p class="lede">Where to form a business, register for taxes and set up payroll, and the government pages behind every tax rule in the financial model. Every link goes to a government or official agency site, and every link was checked on <span class="hl" id="asof">the date shown</span>. Use them as starting points and confirm the details for your business with a CPA.</p>
+  </header>
+  <div class="controls">
+    <label for="stateSel">State<select id="stateSel"><option value="">All states</option></select></label>
+    <label for="q">Search<input id="q" type="search" placeholder="Such as sales tax, LLC, unemployment"></label>
+    <span class="count" id="count"></span>
+  </div>
+  <section class="card" id="federal"></section>
+  <div id="states"></div>
+  <p class="foot">Links that block automatic checks are marked "opens in a browser". Links that failed the check are left out until they are replaced. This list is reviewed every January and whenever a law changes. A teaching resource, not tax or legal advice.</p>
+</div>
+<script src="sources.js"></script>
+<script>
+"use strict";
+(function () {
+  const S = window.SOURCES || { federal: [], states: {}, asOf: "" };
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  document.getElementById("asof").textContent = S.asOf || "the date shown";
+  const sel = document.getElementById("stateSel"), q = document.getElementById("q");
+  const codes = Object.keys(S.states).sort((a, b) => S.states[a].name.localeCompare(S.states[b].name));
+  codes.forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = S.states[c].name; sel.appendChild(o); });
+  const item = (x) => x.link === "broken" ? "" : `<li data-text="${esc((x.title + " " + (x.agency || "")).toLowerCase())}"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>${x.agency ? ' <span class="agency">' + esc(x.agency) + "</span>" : ""}${x.link === "blocked" ? '<span class="tag">opens in a browser</span>' : ""}</li>`;
+  const group = (title, list) => { const li = (list || []).map(item).join(""); return li ? `<h3>${esc(title)}</h3><ul>${li}</ul>` : ""; };
+  const fedG = (g) => S.federal.filter(x => x.group === g);
+  document.getElementById("federal").innerHTML = `<h2>Federal</h2>` + group("Start and register", fedG("Start and register")) + group("Taxes", fedG("Taxes")) + group("Payroll", fedG("Payroll")) + group("Accounting", fedG("Accounting"));
+  document.getElementById("states").innerHTML = codes.map(c => { const s = S.states[c]; return `<section class="card" id="${c}" data-state="${c}"><h2>${esc(s.name)}</h2>${group("Start and register", s.register)}${group("Taxes", s.taxes)}${group("Payroll", s.payroll)}</section>`; }).join("");
+  function apply() {
+    const st = sel.value, term = q.value.trim().toLowerCase(); let n = 0;
+    document.querySelectorAll("[data-state]").forEach(sec => {
+      const showState = !st || sec.dataset.state === st; let any = false;
+      sec.querySelectorAll("li").forEach(li => { const ok = !term || li.dataset.text.includes(term); li.hidden = !ok; if (ok && showState) { any = true; n++; } });
+      sec.querySelectorAll("h3").forEach(h => { const ul = h.nextElementSibling; h.hidden = ul && ![...ul.children].some(li => !li.hidden); });
+      sec.hidden = !showState || !any;
+    });
+    document.querySelectorAll("#federal li").forEach(li => { li.hidden = !!term && !li.dataset.text.includes(term); });
+    document.getElementById("count").textContent = n + " state links shown";
+    try { localStorage.setItem("sources-state", st); } catch (e) { /* ignore */ }
+  }
+  sel.addEventListener("change", apply); q.addEventListener("input", apply);
+  const fromHash = (location.hash || "").replace("#", "").toUpperCase();
+  let start = S.states[fromHash] ? fromHash : ""; if (!start) { try { start = localStorage.getItem("sources-state") || ""; } catch (e) { /* ignore */ } }
+  if (S.states[start]) sel.value = start;
+  apply();
+})();
+</script>
+</body>
+</html>
