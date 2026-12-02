@@ -30,15 +30,15 @@ function evKey(k) { return k; }
 function evOf(k, def) { return S.ev[k] || def || "u"; }
 function evToggle(k, def) {
   const v = evOf(k, def);
-  return `<span class="ev" role="group" aria-label="Evidence for this input">` + [["o", "Obs", "Observed"], ["e", "Est", "Estimated"], ["u", "Unk", "Unknown"]].map(([c, s, l]) => `<button type="button" class="${c}" data-ev="${esc(k)}" data-v="${c}" aria-pressed="${v === c}" title="${l}">${s}</button>`).join("") + "</span>";
+  return `<span class="ev" role="group" aria-label="Evidence for this input">` + [["o", "Obs", "Observed: measured from real customers, quotes or records"], ["e", "Est", "Estimated: a reasoned guess from research or similar businesses"], ["u", "Unk", "Unknown: a placeholder still to be tested"]].map(([c, s, l]) => `<button type="button" class="${c}" data-ev="${esc(k)}" data-v="${c}" aria-pressed="${v === c}" title="${l}">${s}</button>`).join("") + "</span>";
 }
 const guideFor = (k) => D.G[k] || D.G[k.split(".").pop()];
 function guideHtml(id, k) {
   const g = guideFor(k); if (!g) return "";
-  const p = ["<div><b>What goes here.</b> " + esc(g[0]) + "</div>"]; if (g[1]) p.push("<div><b>How to find it.</b> " + esc(g[1]) + "</div>"); if (g[2]) p.push("<div><b>Common mistake.</b> " + esc(g[2]) + "</div>");
-  return `<div class="guide" id="g-${id}" hidden>${p.join("")}</div>`;
+  const p = []; if (g[1]) p.push("<div><b>How to find it.</b> " + esc(g[1]) + "</div>"); if (g[2]) p.push("<div><b>Common mistake.</b> " + esc(g[2]) + "</div>");
+  return `<div class="hint">${esc(g[0])}</div>` + (p.length ? `<div class="guide" id="g-${id}" hidden>${p.join("")}</div>` : "");
 }
-const infoBtn = (id, k) => guideFor(k) ? `<button type="button" class="info" data-info="${id}" aria-expanded="false" aria-controls="g-${id}" title="Guidance">i</button>` : "";
+const infoBtn = (id, k) => { const g = guideFor(k); return g && (g[1] || g[2]) ? `<button type="button" class="info" data-info="${id}" aria-expanded="false" aria-controls="g-${id}" title="How to find it, and the common mistake" aria-label="How to find it, and the common mistake">i</button>` : ""; };
 
 /* ---------- Generic field ---------- */
 let uid = 0;
@@ -48,7 +48,7 @@ function field(f, getv, bind, evk, evdef) {
   if (f.t === "check") return `<div class="check"><input type="checkbox" id="${id}" ${bind} data-t="check" ${v ? "checked" : ""}><label for="${id}">${esc(f.label)}</label>${infoBtn(id, f.k)}</div>${guideHtml(id, f.k)}`;
   if (f.t === "years") {
     const cells = (v || [0, 0, 0, 0, 0]).map((x, i) => `<label for="${id}-${i}">Year ${i + 1}<input type="number" id="${id}-${i}" ${bind} data-t="years" data-i="${i}" min="0" step="${f.step || (f.isCount ? 1 : 500)}" value="${x}"></label>`).join("");
-    return `<div class="field"><span class="lab">${esc(f.label)}</span><div class="ctl">${evs}${infoBtn(id, f.k)}</div><div class="yrs">${cells}</div>${guideHtml(id, f.k)}</div>`;
+    return `<div class="field"><span class="lab">${esc(f.label)}</span><div class="ctl">${evs}${infoBtn(id, f.k)}</div>${guideHtml(id, f.k)}<div class="yrs">${cells}</div></div>`;
   }
   let ctl;
   if (f.t === "select") ctl = `<select id="${id}" ${bind} data-t="select">${f.opts.map(([o, l]) => `<option value="${esc(o)}" ${String(v) === String(o) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
@@ -108,7 +108,7 @@ function stepStreams() {
       ${field({ k: "name", t: "text", label: "Name" }, () => st.name, `data-s="${i}" data-k="name"`)}
       ${activityFields(st, i)}
       ${fields}
-      <details style="margin-top:8px"><summary class="unit" style="cursor:pointer">Seasonality by calendar month (1 is an average month)</summary><div class="yrs m12" style="margin-top:6px">${sea}</div></details>
+      <details style="margin-top:8px"><summary class="unit" style="cursor:pointer">Seasonality by calendar month (1 is an average month)</summary><div class="hint" style="margin-top:4px">How busy each calendar month is compared with an average month. 1.5 means half again as many sales, and 0.5 means half. Leave every month at 1 if sales do not change with the season.</div><div class="yrs m12" style="margin-top:6px">${sea}</div></details>
       </div></details>`;
   }).join("");
   const add = `<div class="addrow"><label for="addStream" class="unit">Add</label><select id="addStream">${Object.entries(D.STREAM_TYPES).map(([k, t]) => `<option value="${k}">${esc(t.label)}</option>`).join("")}</select><button type="button" class="btn small" id="addStreamBtn">Add a revenue stream</button></div>`;
@@ -139,7 +139,7 @@ function tableField(k, label) {
     return `<td><input aria-label="${l}, row ${i + 1}" class="${ty}" type="${ty === "n" ? "number" : "text"}" min="0" ${b} data-t="${ty === "n" ? "num" : "text"}" value="${esc(r[c])}"></td>`;
   }).join("") + `<td><button type="button" class="x" data-deltbl="${k}" data-row="${i}" aria-label="Remove row ${i + 1}">×</button></td></tr>`).join("");
   const loc = k === "roles" && S.streams.some(s => s.type === "locations") ? `<div class="unit" style="grid-column:1/-1">Location staff are added from each location's inputs.</div>` : "";
-  return `<div class="field"><span class="lab">${esc(label)}</span><div class="ctl">${D.EV_KEYS_TOP.includes(k) ? evToggle(k, "e") : ""}${infoBtn(id, k)}</div>${guideHtml(id, k)}<div style="grid-column:1/-1;overflow-x:auto"><table class="tbl-in">${head}${rows}</table></div>${loc}<button type="button" class="btn add" data-addtbl="${k}">Add a row</button></div>`;
+  return `<div class="field"><span class="lab">${esc(label)}</span><div class="ctl">${D.EV_KEYS_TOP.includes(k) ? evToggle(k, "e") : ""}${infoBtn(id, k)}</div>${guideHtml(id, k)}${D.COL_HELP[k] ? `<div class="hint">${esc(D.COL_HELP[k])}</div>` : ""}<div style="grid-column:1/-1;overflow-x:auto"><table class="tbl-in">${head}${rows}</table></div>${loc}<button type="button" class="btn add" data-addtbl="${k}">Add a row</button></div>`;
 }
 function stepPeople() { return tableField("roles", "People") + [{ k: "benefits", t: "usd", label: "Benefits per employee per month" }, { k: "workersCompPct", t: "pct", label: "Workers' compensation, share of wages" }, { k: "raisePct", t: "pct", label: "Raise per year" }].map(f => topField(f)).join(""); }
 function stepCosts() {
@@ -160,6 +160,12 @@ function stepOpening() {
     F.pass ? { k: "opening.ownerNol", t: "usd", label: "Owners' business losses carried forward" } : null
   ].filter(Boolean).map(f => topField(f)).join("");
 }
+function srcHelp(s, def) {
+  const H = Object.assign({}, D.FIELD_HELP, D.SRC_FIELD_HELP[s.type] || {});
+  const items = [["who", "Who"]].concat(def.fields.filter(fk => !(s.opening && fk === "month")).map(fk => [fk, s.opening && fk === "amount" ? "Balance owed" : s.opening && fk === "term" ? "Months left" : D.FIELD[fk][0]]));
+  const txt = (fk) => s.opening && fk === "amount" ? "What the business still owes on this loan when the plan starts." : s.opening && fk === "term" ? "Months of payments still to make." : H[fk];
+  return `<ul class="fhelp">${items.filter(([fk]) => txt(fk)).map(([fk, l]) => `<li><b>${esc(l)}.</b> ${esc(txt(fk))}</li>`).join("")}</ul>`;
+}
 function stepMoney() {
   const cards = S.sources.map((s, i) => {
     const def = D.SRC[s.type];
@@ -170,7 +176,7 @@ function stepMoney() {
     }).join("");
     const op = s.type === "loan" && S.existing ? `<label for="src-${i}-op" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="src-${i}-op" data-src="${i}" data-f="opening" ${s.opening ? "checked" : ""}>Already borrowed before the plan starts</label>` : "";
     return `<details class="card" open><summary><b>${esc(def.label)}</b><span class="ty">${esc(s.who)}</span><span style="margin-left:auto"></span><button type="button" class="x" data-delsrc="${i}" aria-label="Remove this source">×</button></summary><div class="cbody">
-      <div class="row"><label for="src-${i}-who">Who<select id="src-${i}-who" data-src="${i}" data-f="who">${D.WHO.map(w => `<option ${w === s.who ? "selected" : ""}>${esc(w)}</option>`).join("")}</select></label>${flds}${op}</div><div class="what">${esc(def.what)}</div></div></details>`;
+      <div class="row"><label for="src-${i}-who">Who<select id="src-${i}-who" data-src="${i}" data-f="who">${D.WHO.map(w => `<option ${w === s.who ? "selected" : ""}>${esc(w)}</option>`).join("")}</select></label>${flds}${op}</div><div class="what">${esc(def.what)}</div>${srcHelp(s, def)}</div></details>`;
   }).join("");
   const add = `<div class="addrow"><label for="addSrc" class="unit">Add</label><select id="addSrc">${Object.entries(D.SRC).map(([k, d]) => `<option value="${k}">${esc(d.label)}</option>`).join("")}</select><button type="button" class="btn small" id="addSrcBtn">Add a source of money</button></div>`;
   return topField({ k: "cashBuffer", t: "usd", label: "Cash you always want in the bank" }) + `<div class="field"><span class="lab">Where the money comes from</span><div class="ctl">${evToggle("sources", "u")}${infoBtn("srcs", "sources")}</div>${guideHtml("srcs", "sources")}<div style="grid-column:1/-1">${cards}${add}</div></div>`
@@ -194,9 +200,9 @@ const STEPS = [
 ];
 function renderProc() {
   uid = 0;
-  const open = [...document.querySelectorAll(".step")].map(d => d.open);
+  const open = [...document.querySelectorAll(".step")].map(d => d.open), hw = document.querySelector(".howto"), howOpen = hw ? hw.open : true;
   let n = 0;
-  document.getElementById("proc").innerHTML = STEPS.map((s, i) => { if (s.show && !s.show()) return ""; n++; return `<details class="step" data-step="${i}" ${open.length ? (open[i] ? "open" : "") : (i <= 1 ? "open" : "")}><summary><span class="n">${n}</span><h2>${esc(s.title)}</h2><span class="sum" data-sum="${i}">${esc(s.sum())}</span></summary><div class="body">${s.body()}</div></details>`; }).join("");
+  document.getElementById("proc").innerHTML = `<details class="howto" ${howOpen ? "open" : ""}><summary>How to fill this in</summary><ul>${D.HOW_TO.map(x => `<li>${x}</li>`).join("")}</ul></details>` + STEPS.map((s, i) => { if (s.show && !s.show()) return ""; n++; return `<details class="step" data-step="${i}" ${open.length ? (open[i] ? "open" : "") : (i <= 1 ? "open" : "")}><summary><span class="n">${n}</span><h2>${esc(s.title)}</h2><span class="sum" data-sum="${i}">${esc(s.sum())}</span></summary><div class="body">${s.body()}</div></details>`; }).join("");
 }
 function updateSums() { document.querySelectorAll("[data-sum]").forEach(el => el.textContent = STEPS[+el.dataset.sum].sum()); }
 
@@ -576,7 +582,7 @@ function ownPanel() {
     <label for="vc-metric">Exit value based on<select id="vc-metric" data-vc="metric"><option value="revenue" ${V.metric !== "ebitda" ? "selected" : ""}>Revenue</option><option value="ebitda" ${V.metric === "ebitda" ? "selected" : ""}>EBITDA</option></select></label>
     ${inp("exitYear", "Using year", V.exitYear)}${inp("multiple", "Multiple from comparable sales", V.multiple, { step: 0.25 })}${inp("yearsToExit", "Years to exit", V.yearsToExit || V.exitYear)}
     <label for="vc-targetMode">Target return as<select id="vc-targetMode" data-vc="targetMode"><option value="multiple" ${V.targetMode !== "irr" ? "selected" : ""}>Multiple of money</option><option value="irr" ${V.targetMode === "irr" ? "selected" : ""}>Annual return</option></select></label>
-    ${V.targetMode === "irr" ? inp("irr", "Annual return (%)", V.irr, { pct: 1 }) : inp("targetMultiple", "Multiple of money", V.targetMultiple, { step: 0.5 })}${inp("laterDilution", "Dilution from later rounds (%)", V.laterDilution, { pct: 1 })}</div>`;
+    ${V.targetMode === "irr" ? inp("irr", "Annual return (%)", V.irr, { pct: 1 }) : inp("targetMultiple", "Multiple of money", V.targetMultiple, { step: 0.5 })}${inp("laterDilution", "Dilution from later rounds (%)", V.laterDilution, { pct: 1 })}</div><ul class="fhelp">${D.VC_HELP.map(([l, t]) => `<li><b>${esc(l)}.</b> ${esc(t)}</li>`).join("")}</ul>`;
   const grid = [0.5, 1, 1.5].map(f => ({ c: [((V.multiple || 0) * f).toFixed(2) + "&times;", ...[0.5, 1, 2].map(g => { const S2 = clone(S); S2.valuation.multiple = (V.multiple || 0) * f; if (S2.valuation.targetMode === "irr") S2.valuation.irr = (V.irr || 0) * g; else S2.valuation.targetMultiple = (V.targetMultiple || 0) * g; const r = E.vcMethod(S2, A); return usdCell(r.pre); })] }));
   const vt = simpleTable("o-vc", "Valuation by the venture capital method", ["", "Value"], [
     { c: ["Year " + (vc.y + 1) + " " + (V.metric === "ebitda" ? "EBITDA" : "revenue") + " in the plan", usdCell(vc.metric)] }, { c: ["Exit value at " + (V.multiple || 0) + "&times;", usdCell(vc.exit)] },

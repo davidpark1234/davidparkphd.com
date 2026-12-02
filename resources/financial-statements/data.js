@@ -209,7 +209,7 @@ const G = {
   form: ["How the business is organized for law and tax. It decides who pays income tax, how owners are paid, and what the equity section is called.", "Founders who plan to raise from angels or VCs usually form a C corporation. Many small businesses start as an LLC. Compare forms here, then confirm with a CPA and a lawyer.", "Choosing a form that blocks the money you plan to raise. VC funds generally cannot invest in an S corporation, and a sole proprietorship cannot sell shares."],
   state: ["The state where the business is based. Its taxes, payroll rates and rules load from the research files.", "Use the state of incorporation only if you also operate there. Taxes follow where you do business.", "Assuming one state's rules apply everywhere."],
   local: ["A city or district with its own business tax, if you are based there.", "Check your city's finance department.", "Leaving out a city tax, such as New York City's or San Francisco's."],
-  homeShare: ["The share of your sales to customers in your home state. Most states tax only their share of income and receipts.", "Look at where your customers are. A café is close to 100%, and a company that ships nationwide may be far lower.", "Using 100% for a business that sells across the country. Selling into other states can also create tax filings there, which this sample does not model."],
+  homeShare: ["The share of your sales to customers in your home state. Most states tax only their share of income and receipts.", "Look at where your customers are. A café is close to 100%, and a company that ships nationwide may be far lower.", "Using 100% for a business that sells across the country. Selling into other states can also create tax filings there, which this tool does not model."],
   startMonth: ["The month the plan starts. Each model year runs 12 months from here, and taxes are worked out on the same years.", "", "Pass-through businesses usually file on the calendar year, so a non-January start is an approximation for them."],
   activity: ["The activity this revenue counts as for a gross receipts tax that taxes activities at different rates, such as Washington's B&O tax. Selling goods to consumers is retailing, selling to stores for resale is wholesaling, and making goods is manufacturing.", "Washington's Department of Revenue lists the classifications. Software subscriptions (remote access software) and, from October 2025, most information technology services count as retailing.", "Using the service rate for sales of goods. In Washington it is about three times the retailing rate."],
   storeActivity: ["The activity your sales to stores count as. Selling goods to stores for resale is wholesaling.", "", ""],
@@ -312,5 +312,124 @@ const EXAMPLE_RULESET = {
   ]
 };
 
-global.AppData = { SRC, FIELD, PCT_FIELDS, WHO, SRC_BLANK, STREAM_TYPES, STREAM_FIELDS, STREAM_BLANK, TEMPLATES, EV_DEFAULT, EV_KEYS_TOP, G, FED_RULES, LEFT_OUT, RULE_METRICS, EXAMPLE_RULESET, SEASON_FLAT };
+/* ---------- Plain explanations for every input (2026-12-02). The first item of each G entry shows under the input; the rest opens with the i button. ---------- */
+Object.assign(G, {
+  company: ["The name shown at the top of the statements. It changes no numbers."],
+  name: ["A name for this revenue stream, used in the tables. It changes no numbers."],
+  startYear: ["The calendar year of the plan's first month. It sets the dates in the tables."],
+  secDepositMonth: ["The plan month you pay the security deposit, usually when you sign the lease. Month 1 is the first month of the plan."],
+  "salesTax.on": ["Tick this if you charge customers sales tax. The tax passes through your bank account to the state and is never your revenue.", "Most states tax sales of physical goods. Many services and software sales are exempt, depending on the state.", "Leaving it unticked for taxable goods, so the cash you owe the state looks like yours."],
+  "salesTax.rate": ["The combined state and local sales tax rate you charge, as a percentage of the sale.", "Look up the rate for the address where your customers receive the goods.", "Using only the state rate and leaving out the county and city."],
+  "opening.cash": ["Money in the business bank accounts on the first day of the plan.", "From your bank statements or your latest balance sheet.", ""],
+  "opening.ar": ["Money customers owe you for sales already made. The plan collects it in month 1.", "Accounts receivable on your balance sheet.", "Counting invoices that will never be paid."],
+  "opening.ap": ["Money you owe suppliers for goods or services already received. The plan pays it in month 1.", "Accounts payable on your balance sheet.", "Leaving out credit card balances owed to suppliers."],
+  "opening.equipNet": ["What you paid for equipment you already own, minus the depreciation already taken.", "Equipment, net of accumulated depreciation, on your balance sheet.", "Using what the equipment would sell for today."],
+  "opening.equipLife": ["How many more months that equipment will be depreciated.", "From your depreciation schedule or your accountant.", ""],
+  "opening.paidIn": ["The total the owners have put into the business so far, as equity rather than loans.", "Paid-in capital or contributed capital on your balance sheet.", "Including loans from owners. Enter those under Money in as loans already borrowed."],
+  "opening.priorRevenue": ["Sales in the 12 months before the plan starts. Some state taxes use last year's sales to decide whether you owe them and at what rate.", "From your income statement.", ""],
+  "opening.fedNol": ["Past tax losses the corporation can still use to cut its federal tax. The plan uses up to 80% of each year's taxable income.", "From your last federal tax return or your accountant.", "Entering the total of all past losses, including ones already used."],
+  "opening.stateNol": ["Past tax losses the corporation can still use against state tax.", "From your last state tax return or your accountant.", ""],
+  "opening.ownerNol": ["Past business losses the owners can still use against their own tax on the business's profit.", "From the owners' tax returns or their tax preparer.", ""],
+  costRise: ["How much your cost per unit goes up each year.", "Ask suppliers how often they change prices.", "Keeping costs flat for five years."],
+  salesTaxable: ["Tick this if customers pay sales tax on this stream. It only works when We collect sales tax is ticked under Other costs.", "", ""],
+  "dtc.on": ["Tick this if you sell online straight to customers, through your own site or a platform. The boxes below then apply."],
+  "dtc.marketing": ["Ad and promotion spend per month, for each year. New customers each month equal this spend divided by the cost to win one customer.", "Start from a test budget and the customers it produced.", "Planning growth with no marketing money behind it."],
+  "dtc.prelaunchMarketing": ["Marketing spend in each of the two months before the first sale, to build a waiting list. It wins no customers in the plan by itself.", "", ""],
+  cacRise: ["How much the cost to win a customer goes up each year. It usually rises as the easiest customers are already won.", "", "Assuming the year 1 cost holds as you spend more."],
+  "dtc.unitsPerOrder": ["The average number of units in one online order.", "From your test orders.", ""],
+  "dtc.returnsPct": ["The share of online sales refunded because customers send the goods back.", "From your test orders or your category.", ""],
+  "dtc.feesPct": ["Card, payment and online store fees, as a share of online sales.", "Read your payment processor's and store platform's fee pages.", "Leaving out the platform's own share on top of card fees."],
+  "dtc.shipPerOrder": ["What you pay to pack and ship one order. Leave out any shipping the customer pays you.", "Get rates from your shipping carrier or fulfillment company.", ""],
+  startCustomers: ["Customers who already buy from you when the plan starts.", "From your sales records.", ""],
+  "wholesale.on": ["Tick this if stores or distributors buy your product to resell it. The boxes below then apply."],
+  "wholesale.start": ["The plan month the first store order arrives. Month 1 is the first month of the plan.", "Stores often plan their shelves months ahead.", "Expecting store orders in the month you launch."],
+  "wholesale.newAccounts": ["New stores that start ordering each month, for each year.", "From buyer meetings and trade shows.", ""],
+  "wholesale.unitsPerAccount": ["Units an average store buys from you each month.", "Ask buyers how fast similar products sell in their stores.", ""],
+  "wholesale.churn": ["The share of stores that stop ordering each month."],
+  "wholesale.allowancesPct": ["What stores take back for promotions, damaged goods and penalties, as a share of what they owe you.", "Read the vendor agreement.", "Leaving these out. In grocery and big-box stores they can be large."],
+  "wholesale.badDebtPct": ["The share of store invoices that are never paid.", "", ""],
+  "wholesale.commissionPct": ["What a sales representative earns, as a share of store sales they bring in.", "", ""],
+  startAccounts: ["Stores that already order from you when the plan starts."],
+  openingInventory: ["What you paid for the stock you already hold when the plan starts.", "From your inventory records or balance sheet.", ""],
+  annualDiscountPct: ["The discount a subscriber gets for paying a year in advance, as a share of 12 monthly payments."],
+  marketing: ["Marketing spend per month, for each year. Where there is a cost to win a customer, new customers each month equal this spend divided by that cost.", "Start from a test budget and what it produced.", "Planning growth with no marketing money behind it."],
+  costPerSub: ["What it costs each month to serve one subscriber, such as hosting, support or the goods in a box.", "Add up the monthly costs that grow with each subscriber.", "Leaving out customer support."],
+  feesPct: ["Card, payment and platform fees, as a share of these sales.", "Read your payment processor's fee page.", ""],
+  commissionPct: ["What salespeople or referrers earn, as a share of the sales they bring in.", "", ""],
+  termsDays: ["How many days customers take to pay an invoice. Cash arrives that much later than the sale.", "Read your payment terms, then allow for late payers.", "Treating invoiced sales as cash in the month of the sale."],
+  badDebtPct: ["The share of invoices that are never paid.", "", ""],
+  startSubs: ["Subscribers who are already paying when the plan starts."],
+  aov: ["The average amount a buyer pays for one order, before your share is taken out."],
+  ordersPerBuyer: ["How many orders an active buyer places in a month, on average. 0.5 means one order every two months.", "From your test buyers.", ""],
+  paymentCostPct: ["What you pay to process payments, as a share of each order's full value."],
+  startBuyers: ["Buyers already active when the plan starts."],
+  rate: ["What you charge clients for one hour of work."],
+  rateRise: ["How much you raise the hourly rate each year."],
+  costPerHour: ["What you pay a contractor for each hour billed to a client. Enter 0 if your own staff, listed under People, do the work."],
+  start: ["The plan month the first contract is signed. Month 1 is the first month of the plan."],
+  newPerMonth: ["New contracts signed per month, for each year. 0.25 means one contract every four months.", "From your sales pipeline and how many proposals turn into deals.", "Counting every proposal as a deal."],
+  costPct: ["Direct costs as a share of this stream's revenue, such as materials, food or subcontractors.", "Price your direct costs on a real order or project.", "Leaving out waste and rework."],
+  buildOut: ["Construction, fit-out and equipment for one location, paid the month before it opens and depreciated over the life below.", "Get quotes from contractors and equipment suppliers.", "Leaving out permits and design fees."],
+  buildOutLife: ["Months over which the build-out is depreciated, often the length of the lease."],
+  preOpening: ["One-time costs before a location opens, such as hiring, training and opening supplies. They are expenses."],
+  deposit: ["The security deposit on each location's lease. It is an asset you get back when the lease ends."],
+  staff: ["How many people work at each location. Their pay is set by the next box."],
+  rentPerMonth: ["Rent for one location each month."],
+  otherPerMonth: ["Utilities, cleaning, repairs and other running costs for one location each month."],
+  costPerUnit: ["What one more unit costs you to deliver, such as hosting, licensing fees or materials.", "Add up the costs that grow with each unit sold.", "Leaving out costs that seem small per unit but add up at volume."]
+});
+
+/* Money in: what each box on a source card means. TYPE overrides the general meaning for one kind of source. */
+const FIELD_HELP = {
+  who: "Who provides the money. It names the source in the tables and in the ownership table.",
+  amount: "How much money comes in, in dollars.",
+  month: "The plan month the money arrives. Month 1 is the first month of the plan, and month 13 is the first month of year 2.",
+  cap: "The most the company can be valued at when this money turns into shares. A lower cap gives the investor more shares.",
+  discount: "The investor's discount on the next round's share price. They get the cheaper of the cap price and the discounted price.",
+  rate: "Interest a year, as a percentage of what is owed.",
+  maturity: "Months until the note is due if no priced round has happened.",
+  preMoney: "What the company is worth just before this money comes in. The investors' share is about the amount divided by the pre-money valuation plus the amount.",
+  pool: "Shares set aside for future employees, as a share of the company right after the round.",
+  fee: "The share of the money raised that the platform keeps.",
+  term: "Months to repay the loan in full, counting any interest-only months.",
+  io: "Months at the start when you pay only the interest. Repaying the amount starts after them.",
+  share: "The share of each month's revenue paid to the lender until the full repayment is reached.",
+  multiple: "The total you repay as a multiple of the amount. 1.4 means you repay $1.40 for every $1."
+};
+const SRC_FIELD_HELP = {
+  loc: { amount: "The credit limit, meaning the most you can draw. Money is drawn only when cash would fall below the buffer.", month: "The plan month the line of credit becomes available." },
+  note: { rate: "Interest a year. It is not paid in cash. It adds to what turns into shares." },
+  preorder: { amount: "What customers pay before launch, in total.", fee: "The share the crowdfunding platform and payment processor keep." },
+  safe: { cap: "The post-money valuation cap. A lower cap gives the investor more shares." },
+  grant: { amount: "The grant or prize, in dollars. It is not repaid and buys no ownership." }
+};
+
+/* Columns of the input tables. */
+const COL_HELP = {
+  roles: "Role is the job title. People is how many hold it. Pay a month is the pay for one person. From month is the plan month they start. Tick Owner for owners of the business and Contractor for people paid on invoices, with no payroll taxes or benefits.",
+  fixed: "Cost is a name for it. Per month is the amount each month. From month is the plan month it starts. Tick Paid yearly to pay 12 months at once, as insurance is.",
+  assets: "Item is a name. Cost is the price paid. Month bought is the plan month you pay for it. Life is the months over which its cost is spread on the income statement. Equipment is depreciated, and intangibles such as patents are amortized."
+};
+
+/* Valuation inputs on the Funding and valuation tab. */
+const VC_HELP = [
+  ["Investment in this round", "The money the investor puts in now."],
+  ["Exit value based on", "Whether the future sale price is a multiple of revenue or of EBITDA (profit before interest, tax, depreciation and amortization)."],
+  ["Using year", "The plan year, 1 to 5, whose revenue or EBITDA sets the sale price."],
+  ["Multiple from comparable sales", "What buyers have paid for similar companies, as a multiple of revenue or EBITDA. 3 means a sale price of three times that year's figure."],
+  ["Years to exit", "Years from this investment until the company is sold. It matters when the target is an annual return."],
+  ["Target return", "What the investor needs back, as a multiple of the money (10 means ten times) or as an annual return."],
+  ["Dilution from later rounds", "The share of the investor's stake that later rounds will take away before the sale."]
+];
+
+/* How to use the inputs, shown above the steps. */
+const HOW_TO = [
+  "Work through the steps from top to bottom. The example numbers are already filled in, so replace them with yours. Every result updates as you type.",
+  "The line under each box says what it means. Press <b>i</b> for how to find the number and the most common mistake.",
+  "Months are plan months. Month 1 is the first month of the plan, month 13 is the first month of year 2, and month 60 is the last.",
+  "Enter percentages as whole numbers, so 5 means 5%. Boxes split into Year 1 to Year 5 take the monthly figure for each year.",
+  "<b>Obs</b>, <b>Est</b> and <b>Unk</b> say how sure you are of a number. Observed means measured from real customers, quotes or records. Estimated means a reasoned guess from research or similar businesses. Unknown means a placeholder. They change no numbers. The bar at the top counts them, and the What moves it tab shows which ones matter most."
+];
+
+global.AppData = { SRC, FIELD, PCT_FIELDS, WHO, SRC_BLANK, STREAM_TYPES, STREAM_FIELDS, STREAM_BLANK, TEMPLATES, EV_DEFAULT, EV_KEYS_TOP, G, FED_RULES, LEFT_OUT, RULE_METRICS, EXAMPLE_RULESET, SEASON_FLAT, FIELD_HELP, SRC_FIELD_HELP, COL_HELP, VC_HELP, HOW_TO };
 })(typeof window !== "undefined" ? window : globalThis);
