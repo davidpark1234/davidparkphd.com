@@ -18,10 +18,11 @@ const setP = (o, p, v) => { const ks = p.split("."); let a = o; ks.slice(0, -1).
 
 /* ---------- State ---------- */
 const KEY = "startup-financials-sample-v3";
-const fresh = (k) => { const m = clone(D.TEMPLATES[k].model); m.template = k; m.sources = (m.sources || []).filter(s => s.type === "contribution" || s.opening); if (m.ownerStateRate == null) m.ownerStateRate = ownerRateFor(m.state); return m; };
+const fresh = (k) => { const m = clone(D.TEMPLATES[k].model); m.template = k; m.sources = (m.sources || []).filter(s => s.type === "contribution" || s.opening); if (!Array.isArray(m.otherStates)) m.otherStates = []; if (m.ownerStateRate == null) m.ownerStateRate = ownerRateFor(m.state); return m; };
 function ownerRateFor(st) { const p = STATES[st]; return p && p.owner && p.owner.rate != null ? p.owner.rate : 0.05; }
 let S = fresh("consumer");
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.v === 3 && s.s && s.s.streams) S = s.s; } catch (e) { /* storage unavailable */ }
+if (!Array.isArray(S.otherStates)) S.otherStates = [];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ v: 3, s: S })); } catch (e) { /* ignore */ } };
 let pendingTemplate = null;
 
@@ -91,7 +92,7 @@ function stepCompany() {
     F.pass ? { k: "ownerFedRate", t: "pct", label: "Owners' federal tax rate on business profit" } : null,
     F.pass ? { k: "ownerStateRate", t: "pct", label: "Owners' state and city tax rate" } : null,
     F.pass ? { k: "taxDistPct", t: "pct", label: "Share of owners' tax paid out to them" } : null
-  ].filter(Boolean).map(f => topField(f, f.k === "homeShare" ? "u" : "e")).join("");
+  ].filter(Boolean).map(f => topField(f, f.k === "homeShare" ? "u" : "e") + (f.k === "homeShare" ? tableField("otherStates", "Other states where you sell") : "")).join("");
 }
 function stepStreams() {
   const cards = S.streams.map((st, i) => {
@@ -127,7 +128,8 @@ function activityFields(st, i) {
 const TABLES = {
   roles: { cols: [["name", "Role", "t"], ["count", "People", "n"], ["salary", "Pay a month", "n"], ["start", "From month", "n"], ["owner", "Owner", "c"], ["contractor", "Contractor", "c"]], blank: { name: "New role", count: 1, salary: 4000, start: 13, owner: false, contractor: false } },
   fixed: { cols: [["name", "Cost", "t"], ["amount", "Per month", "n"], ["start", "From month", "n"], ["prepaid", "Paid yearly", "c"]], blank: { name: "New cost", amount: 100, start: 1, prepaid: false } },
-  assets: { cols: [["name", "Item", "t"], ["amount", "Cost", "n"], ["month", "Month bought", "n"], ["life", "Life, months", "n"], ["kind", "Type", "s"]], blank: { name: "New item", amount: 2000, month: 1, life: 36, kind: "equipment" } }
+  assets: { cols: [["name", "Item", "t"], ["amount", "Cost", "n"], ["month", "Month bought", "n"], ["life", "Life, months", "n"], ["kind", "Type", "s"]], blank: { name: "New item", amount: 2000, month: 1, life: 36, kind: "equipment" } },
+  otherStates: { cols: [["state", "State", "st"], ["pct", "Share of all sales, %", "n"]], blank: { state: "CA", pct: 10 } }
 };
 function tableField(k, label) {
   const T = TABLES[k], id = "t" + (uid++);
@@ -135,6 +137,7 @@ function tableField(k, label) {
   const rows = (S[k] || []).map((r, i) => "<tr>" + T.cols.map(([c, l, ty]) => {
     const b = `data-tbl="${k}" data-row="${i}" data-col="${c}"`;
     if (ty === "c") return `<td style="text-align:center"><input type="checkbox" aria-label="${l}, row ${i + 1}" ${b} data-t="check" ${r[c] ? "checked" : ""}></td>`;
+    if (ty === "st") return `<td><select aria-label="${l}, row ${i + 1}" ${b} data-t="select">${STATE_LIST.filter(([c]) => c !== S.state).map(([c, n]) => `<option value="${c}" ${r.state === c ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></td>`;
     if (ty === "s") return `<td><select aria-label="${l}, row ${i + 1}" ${b} data-t="select"><option value="equipment" ${r[c] !== "intangible" ? "selected" : ""}>Equipment</option><option value="intangible" ${r[c] === "intangible" ? "selected" : ""}>Intangible</option></select></td>`;
     return `<td><input aria-label="${l}, row ${i + 1}" class="${ty}" type="${ty === "n" ? "number" : "text"}" min="0" ${b} data-t="${ty === "n" ? "num" : "text"}" value="${esc(r[c])}"></td>`;
   }).join("") + `<td><button type="button" class="x" data-deltbl="${k}" data-row="${i}" aria-label="Remove row ${i + 1}">×</button></td></tr>`).join("");
@@ -273,6 +276,13 @@ function renderEvidence() {
 function warnings() {
   const W = [], m = A.base.m, owners = S.roles.filter(r => r.owner).reduce((a, r) => a + r.count, 0);
   if (!STATES[S.state]) W.push("No tax data is loaded for this state, so state taxes are left out.");
+  const RS = A.base.remote;
+  if (!RS.loaded) W.push("The sales tax thresholds of other states did not load, so filings in other states are left out.");
+  else {
+    const due = RS.states.filter(x => x.from >= 0).sort((p, q) => p.from - q.from);
+    if (due.length) W.push(`This plan must register for sales tax in ${due.length} other state${due.length === 1 ? "" : "s"}, starting with ${due[0].R.name} from ${monthName(due[0].from)}. See Sales tax in other states on the Taxes and rules tab.`);
+    if (RS.over) W.push("Your home state and the other states you list add up to more than 100% of sales. Lower the shares so they total 100% or less.");
+  }
   const eq = S.sources.some(s => ["equity", "ecf", "safe", "note"].includes(s.type));
   if (S.form === "sp" && eq) W.push("A sole proprietorship cannot sell shares, so SAFEs, notes and priced rounds need a corporation or an LLC first.");
   if (S.form === "s" && S.sources.some(s => ["equity", "safe", "note"].includes(s.type) && /venture|accelerator/i.test(s.who))) W.push("An S corporation can have only one class of stock and generally no fund or company shareholders, so VC and accelerator money usually means converting to a C corporation first.");
@@ -620,8 +630,33 @@ function taxPanel() {
   <div class="tblhead"><h3>Tax workings</h3>${copyBtn("t-tax")}</div><div class="scroll"><table class="st" id="t-tax"><thead><tr><th></th>${C.map(y => `<th>Year ${y + 1}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>
   <h3 style="margin-top:18px">Federal rules applied</h3><div class="rules">${fedR}</div>
   <h3 style="margin-top:18px">${esc(P ? P.name : S.state)} rules applied</h3><div class="rules">${stR || '<p class="lede">No state taxes for this legal form here.</p>'}${conf}${pr}</div>${nm}
+  ${remotePanel()}
   <h3 style="margin-top:18px">What this tool leaves out</h3><ul class="plain">${D.LEFT_OUT.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
   ${sourcesSection()}`;
+}
+function remotePanel() {
+  const RS = A.base.remote, NX = window.SALES_NEXUS, P = STATES[S.state], home = P ? P.name : S.state;
+  const head = `<h3 style="margin-top:18px">Sales tax in other states</h3>`;
+  if (!RS.loaded) return head + `<p class="lede">The other states' thresholds did not load, so this section is empty.</p>`;
+  const h = S.homeShare == null ? 1 : S.homeShare;
+  if (h >= 1 && !RS.listedSum) return head + `<p class="lede">All your sales are to customers in ${esc(home)}, so no other state's threshold is reached. If you sell to other states, lower the share of sales in ${esc(home)} under Your company.</p>`;
+  const yr = (a, y) => a.slice(12 * y, 12 * y + 12).reduce((s, x) => s + x, 0);
+  const listed = (S.otherStates || []).filter(r => r.state && r.state !== S.state).map(r => (NX.states.find(x => x.state === r.state) || { name: r.state }).name);
+  const testable = RS.states.filter(x => x.R.salesThreshold != null || x.R.transactionThreshold != null);
+  const due = testable.filter(x => x.from >= 0).sort((p, q) => p.from - q.from);
+  const near = testable.filter(x => x.from < 0).sort((p, q) => q.peak - p.peak).slice(0, Math.max(0, 8 - due.length));
+  const thrTxt = (R) => [R.salesThreshold != null ? usd(R.salesThreshold) + " in sales" : "", R.transactionThreshold != null ? nf0.format(R.transactionThreshold) + " sales" : ""].filter(Boolean).join(R.logic === "and" ? " and " : " or ");
+  const countTxt = { gross: "all sales, exempt and resale included", retail: "retail sales", taxable: "taxable sales" };
+  const perTxt = { calendar: "this or last calendar year", rolling12: "last 12 months", priorYear: "last calendar year" };
+  const rows = due.concat(near).map(x => ({ c: [`<a href="${esc(x.R.sourceUrl)}" target="_blank" rel="noopener">${esc(x.R.name)}</a>`, esc(thrTxt(x.R)) + `<div class="unit">${esc(countTxt[(x.R.model || {}).counted] || "")}, ${esc(perTxt[(x.R.model || {}).period] || "")}</div>`, pct(x.share, 1),
+    usdCell(yr(x.sales, 4)), x.from >= 0 ? `<b>${esc(monthName(x.from))}</b>` : (x.peak > 0 ? "Not reached, " + pct(x.peak, 0) + " of it at most" : "Not reached"), usdCell(x.tax.reduce((s, v) => s + v, 0)), x.R.registrationUrl ? `<a href="${esc(x.R.registrationUrl)}" target="_blank" rel="noopener">Register</a>` : ""] }));
+  const spread = `${pct(1 - h, 0)} of your sales are outside ${esc(home)}. ${listed.length ? "You listed " + esc(listed.join(", ")) + ", and the rest" : "They"} are spread over the other states by population (Census Bureau estimates for 2025).${S.streams.some(s => s.type === "locations") ? " Sales at your own locations stay in " + esc(home) + "." : ""}`;
+  const sum = due.length ? `<p class="lede"><b>You must register in ${due.length} other state${due.length === 1 ? "" : "s"}:</b> ${due.map(x => esc(x.R.name) + " from " + esc(monthName(x.from))).join(", ")}. From then on you charge that state's sales tax on taxable sales to its customers and file its returns, usually monthly, quarterly or yearly depending on how much tax you collect. Many states expect a return even for a period with no sales. Budget for sales tax software or an accountant under Fixed monthly costs.</p>` : `<p class="lede">With this plan no other state's threshold is reached in the five years.</p>`;
+  const tbl = simpleTable("t-nexus", "States closest to or past their threshold", ["State", "Threshold a year", "Share of your sales", "Your sales there in year 5 ($)", "Must register and file from", "Tax collected over 5 years ($)", ""], rows,
+    `Each state uses its own measuring period and start date, shown under the threshold and in the notes below. Where a state says to start right away, the model starts the next month. Tax collected uses the state's general rate only${S.salesTax && S.salesTax.on ? "" : ", and is zero because We collect sales tax is not ticked under Other costs"}. City and county rates add more in many states.`);
+  const notes = due.filter(x => x.R.model && x.R.model.note).map(x => `<li><b>${esc(x.R.name)}.</b> ${esc(x.R.model.note)}</li>`).join("");
+  return head + `<p class="lede">A state can require you to register, collect its sales tax and file returns once your sales to its customers pass a threshold, even with no office or staff there. ${spread} Thresholds were checked on each state's tax department website on ${esc(NX.asOf)}.</p>${sum}${tbl}${notes ? `<ul class="plain" style="margin-top:8px">${notes}</ul>` : ""}
+  <p class="lede" style="margin-top:8px">Not in the model: city and county rates in other states, dropping a registration when sales fall, sales through a marketplace such as Amazon or Etsy that the marketplace taxes (some states leave these out of your threshold), and staff, inventory or an office in another state, which require registration there from the start.${RS.leftOut ? " Sales of services, software or other streams where sales tax does not apply are left out of the thresholds, although a few states, such as Texas and Washington, count them too." : ""}${RS.txnNote ? " Transaction counts are not estimated for hourly services, locations or other unit sales, so only the dollar test applies to them." : ""}</p>`;
 }
 function sourcesSection() {
   const SRC = window.SOURCES; if (!SRC) return "";

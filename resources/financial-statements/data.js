@@ -209,7 +209,7 @@ const G = {
   form: ["How the business is organized for law and tax. It decides who pays income tax, how owners are paid, and what the equity section is called.", "Founders who plan to raise from angels or VCs usually form a C corporation. Many small businesses start as an LLC. Compare forms here, then confirm with a CPA and a lawyer.", "Choosing a form that blocks the money you plan to raise. VC funds generally cannot invest in an S corporation, and a sole proprietorship cannot sell shares."],
   state: ["The state where the business is based. Its taxes, payroll rates and rules load from the research files.", "Use the state of incorporation only if you also operate there. Taxes follow where you do business.", "Assuming one state's rules apply everywhere."],
   local: ["A city or district with its own business tax, if you are based there.", "Check your city's finance department.", "Leaving out a city tax, such as New York City's or San Francisco's."],
-  homeShare: ["The share of your sales to customers in your home state. Most states tax only their share of income and receipts.", "Look at where your customers are. A café is close to 100%, and a company that ships nationwide may be far lower.", "Using 100% for a business that sells across the country. Selling into other states can also create tax filings there, which this tool does not model."],
+  homeShare: ["The share of your sales to customers in your home state. Most states tax only their share of income and receipts.", "Look at where your customers are. A café is close to 100%, and a company that ships nationwide may be far lower.", "Using 100% for a business that sells across the country. Selling into other states can also create tax filings there, which the Taxes and rules tab shows for sales tax."],
   startMonth: ["The month the plan starts. Each model year runs 12 months from here, and taxes are worked out on the same years.", "", "Pass-through businesses usually file on the calendar year, so a non-January start is an approximation for them."],
   activity: ["The activity this revenue counts as for a gross receipts tax that taxes activities at different rates, such as Washington's B&O tax. Selling goods to consumers is retailing, selling to stores for resale is wholesaling, and making goods is manufacturing.", "Washington's Department of Revenue lists the classifications. Software subscriptions (remote access software) and, from October 2025, most information technology services count as retailing.", "Using the service rate for sales of goods. In Washington it is about three times the retailing rate."],
   storeActivity: ["The activity your sales to stores count as. Selling goods to stores for resale is wholesaling.", "", ""],
@@ -281,8 +281,8 @@ const FED_RULES = [
   ["Federal unemployment tax", "0.6% on the first $7,000 per person, after the state credit", "IRS Publication 15 (2026)", "https://www.irs.gov/pub/irs-pdf/p15.pdf", "v", ""]
 ];
 const LEFT_OUT = [
-  "Taxes in other states where you sell. Selling into a state can create a filing duty there.",
-  "Sales tax rates by product and place. One combined rate is used for the taxable streams.",
+  "Income and gross receipts taxes in other states where you sell. Sales tax in other states is modeled, at each state's general rate, on the Taxes and rules tab.",
+  "Sales tax rates by product and place. One combined rate is used for taxable sales in your home state, and each other state's general rate once you must collect there.",
   "Deferred taxes from timing differences between the books and the tax return, and the elective pass-through entity taxes.",
   "Estimated tax payments. Each year's tax is paid in April after the year ends, by the company or through distributions to owners.",
   "Owners' personal taxes beyond the business. Owner losses carry to later years rather than offsetting other income.",
@@ -375,6 +375,7 @@ Object.assign(G, {
   deposit: ["The security deposit on each location's lease. It is an asset you get back when the lease ends."],
   staff: ["How many people work at each location. Their pay is set by the next box."],
   rentPerMonth: ["Rent for one location each month."],
+  otherStates: ["The states outside your home state where your customers are, with each one's share of all your sales. Leave it empty and the sales outside your home state are spread over the other states by population. Any share you do not list is spread the same way.", "Use the shipping addresses of your orders, or your target markets. A business that ships nationwide can leave it empty.", "Forgetting that passing a state's threshold means registering, collecting and filing there, even with no office in that state."],
   otherPerMonth: ["Utilities, cleaning, repairs and other running costs for one location each month."],
   costPerUnit: ["What one more unit costs you to deliver, such as hosting, licensing fees or materials.", "Add up the costs that grow with each unit sold.", "Leaving out costs that seem small per unit but add up at volume."]
 });
@@ -408,6 +409,7 @@ const SRC_FIELD_HELP = {
 const COL_HELP = {
   roles: "Role is the job title. People is how many hold it. Pay a month is the pay for one person. From month is the plan month they start. Tick Owner for owners of the business and Contractor for people paid on invoices, with no payroll taxes or benefits.",
   fixed: "Cost is a name for it. Per month is the amount each month. From month is the plan month it starts. Tick Paid yearly to pay 12 months at once, as insurance is.",
+  otherStates: "State is where the customers are. Share of all sales is that state's part of your total sales, so 10 means 10%. Together with your home state's share it should not pass 100.",
   assets: "Item is a name. Cost is the price paid. Month bought is the plan month you pay for it. Life is the months over which its cost is spread on the income statement. Equipment is depreciated, and intangibles such as patents are amortized."
 };
 

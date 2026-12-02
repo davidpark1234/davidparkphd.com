@@ -275,6 +275,71 @@ function localMatch(P, t, localId) {
   return tl === ln || tl.includes(ln) || ln.includes(tl);
 }
 /* ---------- The model ---------- */
+/* ---------- Sales tax in other states (economic nexus), added 2026-12-02 ----------
+   Sales outside the home state go to the states the user lists, and the rest is spread over the
+   other states by population. Location sales stay in the home state. Each state's threshold is
+   tested on its own measuring period, and once it is met the business registers, files and
+   collects that state's general rate on taxable sales into the state from the start month on.
+   Goods count toward every state's threshold, and other streams only when sales tax applies to them.
+   Local rates, deregistration, physical presence in other states and sales outside the US are not modeled. */
+function remoteSales(S, flows) {
+  const NX = global.SALES_NEXUS, sm = S.startMonth || 1, home = S.state;
+  const h = Math.min(1, Math.max(0, S.homeShare == null ? 1 : S.homeShare));
+  const parts = flows.map((o, i) => {
+    const st = S.streams[i], v = o.vol || {}, wh = o.whBill || Z();
+    const gmv = st.type === "marketplace" && !st.reportGross && v.gmv ? v.gmv : null;
+    const retail = o.bill.map((b, t) => (gmv ? gmv[t] : b - wh[t]));
+    let txn = null;
+    if (st.type === "product") txn = { retail: v.orders || Z(), whole: v.accounts || Z() };
+    else if (st.type === "subscription") txn = { retail: (v.subs || Z()).map(x => st.billing === "annual" ? x / 12 : x), whole: Z() };
+    else if (st.type === "marketplace") txn = { retail: v.orders || Z(), whole: Z() };
+    else if (st.type === "contracts") txn = { retail: v.newContracts || Z(), whole: Z() };
+    return { local: st.type === "locations", counts: st.type === "product" || !!st.salesTaxable, taxable: !!st.salesTaxable, retail, whole: wh, txn };
+  });
+  const homeTax = Z(), remoteTax = Z();
+  const rate = S.salesTax && S.salesTax.on ? (S.salesTax.rate || 0) : 0;
+  parts.forEach(p => { if (p.taxable) for (let t = 0; t < N; t++) homeTax[t] += p.retail[t] * (p.local ? 1 : h) * rate; });
+  if (!NX) return { loaded: false, homeTax, remoteTax, states: [], share: {} };
+  /* where the sales outside the home state go */
+  const listed = {}; (S.otherStates || []).forEach(r => { if (r.state && r.state !== home && NX.pop[r.state] != null) listed[r.state] = (listed[r.state] || 0) + Math.max(0, +r.pct || 0) / 100; });
+  const listedSum = Object.values(listed).reduce((a, b) => a + b, 0), rest = Math.max(0, 1 - h - listedSum);
+  const others = Object.keys(NX.pop).filter(k => k !== home && !(k in listed)), popSum = others.reduce((a, k) => a + NX.pop[k], 0) || 1;
+  const share = {}; Object.keys(NX.pop).forEach(k => { if (k !== home) share[k] = (listed[k] || 0) + (k in listed ? 0 : rest * NX.pop[k] / popSum); });
+  const tot = (sel) => { const a = Z(); parts.forEach(p => { if (p.local || !p.counts) return; const x = sel(p); if (x) for (let t = 0; t < N; t++) a[t] += x[t]; }); return a; };
+  const allRetail = tot(p => p.retail), allWhole = tot(p => p.whole), taxRetail = tot(p => p.taxable ? p.retail : null);
+  const txRetail = tot(p => p.txn ? p.txn.retail : null), txWhole = tot(p => p.txn ? p.txn.whole : null);
+  const calY = (t) => Math.floor((sm - 1 + t) / 12);
+  const states = [];
+  NX.states.forEach(R => {
+    if (R.state === home || !(share[R.state] > 0)) return;
+    const f = share[R.state], cnt = (R.model && R.model.counted) || R.salesCounted, counted = cnt === "gross" ? allRetail.map((x, t) => x + allWhole[t]) : cnt === "taxable" ? taxRetail : allRetail;
+    const sales = counted.map(x => x * f), txns = (cnt === "gross" ? txRetail.map((x, t) => x + txWhole[t]) : txRetail).map(x => x * f);
+    const thr = R.salesThreshold, tt = R.transactionThreshold, testable = thr != null || tt != null;
+    const meets = (s, n) => { const a = thr != null && s >= thr, b = tt != null && n >= tt; return R.logic === "and" && thr != null && tt != null ? a && b : a || b; };
+    /* each state's measuring period and start date, as read from its official wording (R.model) */
+    const M = R.model || { period: "calendar", delay: 1, qEnds: null, nextYearMonth: 0 };
+    let from = -1, peak = 0, cumS = 0, cumN = 0;
+    if (testable && S.existing && (S.opening || {}).priorRevenue > 0 && thr != null && R.logic !== "and" && S.opening.priorRevenue * f >= thr) from = 0;
+    for (let t = 0; t < N && from < 0; t++) {
+      const calM = ((sm - 1 + t) % 12) + 1;
+      if (M.period === "rolling12") { cumS = 0; cumN = 0; for (let j = Math.max(0, t - 11); j <= t; j++) { cumS += sales[j]; cumN += txns[j]; } }
+      else { if (t > 0 && calY(t) !== calY(t - 1)) { cumS = 0; cumN = 0; } cumS += sales[t]; cumN += txns[t]; }
+      if (thr) peak = Math.max(peak, cumS / thr);
+      if (!testable || (M.qEnds && !M.qEnds.includes(calM)) || !meets(cumS, cumN)) continue;
+      if (M.period === "priorYear") { let k = t + 1; while (k < N && calY(k) === calY(t)) k++; from = k + (M.nextYearMonth || 0); }
+      else from = t + (M.delay || 0);
+    }
+    for (let t = Math.max(0, from); from >= 0 && t < N; t++) { /* keep the peak current after the start, for the table */
+      const s = M.period === "rolling12" ? sales.slice(Math.max(0, t - 11), t + 1).reduce((x, y) => x + y, 0) : sales.filter((_, j) => calY(j) === calY(t)).reduce((x, y) => x + y, 0);
+      if (thr) peak = Math.max(peak, s / thr);
+    }
+    if (from >= N) from = N;
+    const tax = Z();
+    if (from >= 0 && from < N && R.hasStateSalesTax && R.stateRate && S.salesTax && S.salesTax.on) for (let t = from; t < N; t++) { tax[t] = taxRetail[t] * f * R.stateRate; remoteTax[t] += tax[t]; }
+    states.push({ R, share: f, sales, txns, tax, from: from >= N ? -1 : from, peak });
+  });
+  return { loaded: true, homeTax, remoteTax, states, share, listedSum, rest, over: h + listedSum > 1.0001, txnNote: parts.some(p => !p.local && p.counts && !p.txn), leftOut: parts.some(p => !p.local && !p.counts) };
+}
 function runModel(S, STATES, opt = {}) {
   const F = FORMS[S.form] || FORMS.c, P = STATES ? STATES[S.state] : null;
   const sm = S.startMonth || 1, L = S.existing ? 1 : S.launchMonth;
@@ -290,6 +355,8 @@ function runModel(S, STATES, opt = {}) {
   const assets = (S.assets || []).map(a => Object.assign({}, a));
   flows.forEach(o => o.capex.forEach(c => assets.push(Object.assign({ kind: "equipment" }, c))));
   const arParts = [], classRev = { retailing: Z(), wholesaling: Z(), manufacturing: Z(), service: Z() };
+  /* sales tax collected: the home state on its share of taxable sales, other states once their thresholds are met */
+  const RS = remoteSales(S, flows); for (let t = 0; t < N; t++) m.salesTax[t] += RS.homeTax[t] + RS.remoteTax[t];
   flows.forEach((o, i) => {
     const st = S.streams[i];
     for (let t = 0; t < N; t++) {
@@ -307,7 +374,6 @@ function runModel(S, STATES, opt = {}) {
         m.bad[t] += p.bill[t] * p.bd; m.ar[t] += lagBalance(coll, p.days, t); m.bill[t] += p.bill[t];
       }
     });
-    if (st.salesTaxable && S.salesTax && S.salesTax.on) for (let t = 0; t < N; t++) m.salesTax[t] += o.bill[t] * (S.salesTax.rate || 0);
     /* receipts by activity, for gross receipts taxes that tax activities at different rates */
     for (let t = 0; t < N; t++) {
       if (st.type === "product") { const wh = o.whRev ? o.whRev[t] : 0; classRev[st.activity || "retailing"][t] += o.rev[t] - wh; classRev[st.storeActivity || "wholesaling"][t] += wh; }
@@ -515,7 +581,7 @@ function runModel(S, STATES, opt = {}) {
     m.equity[t] = paidIn - distCum + niCum;
     m.check[t] = m.assets[t] - m.liab[t] - m.equity[t];
   }
-  return { m, years, owners, flows, opening: { assets: openAssets, liab: openLiab, equity: openEquity, paidIn: openPaidIn } };
+  return { m, years, owners, flows, remote: RS, opening: { assets: openAssets, liab: openLiab, equity: openEquity, paidIn: openPaidIn } };
 }
 function currentPortion(o, mo) {
   const s = o.s; if (o.bal <= 1e-9) return 0;
