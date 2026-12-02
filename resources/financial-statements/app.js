@@ -18,7 +18,7 @@ const setP = (o, p, v) => { const ks = p.split("."); let a = o; ks.slice(0, -1).
 
 /* ---------- State ---------- */
 const KEY = "startup-financials-sample-v3";
-const fresh = (k) => { const m = clone(D.TEMPLATES[k].model); m.template = k; if (m.ownerStateRate == null) m.ownerStateRate = ownerRateFor(m.state); return m; };
+const fresh = (k) => { const m = clone(D.TEMPLATES[k].model); m.template = k; m.sources = (m.sources || []).filter(s => s.type === "contribution" || s.opening); if (m.ownerStateRate == null) m.ownerStateRate = ownerRateFor(m.state); return m; };
 function ownerRateFor(st) { const p = STATES[st]; return p && p.owner && p.owner.rate != null ? p.owner.rate : 0.05; }
 let S = fresh("consumer");
 try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.v === 3 && s.s && s.s.streams) S = s.s; } catch (e) { /* storage unavailable */ }
@@ -160,25 +160,22 @@ function stepOpening() {
     F.pass ? { k: "opening.ownerNol", t: "usd", label: "Owners' business losses carried forward" } : null
   ].filter(Boolean).map(f => topField(f)).join("");
 }
-function srcHelp(s, def) {
-  const H = Object.assign({}, D.FIELD_HELP, D.SRC_FIELD_HELP[s.type] || {});
-  const items = [["who", "Who"]].concat(def.fields.filter(fk => !(s.opening && fk === "month")).map(fk => [fk, s.opening && fk === "amount" ? "Balance owed" : s.opening && fk === "term" ? "Months left" : D.FIELD[fk][0]]));
-  const txt = (fk) => s.opening && fk === "amount" ? "What the business still owes on this loan when the plan starts." : s.opening && fk === "term" ? "Months of payments still to make." : H[fk];
-  return `<ul class="fhelp">${items.filter(([fk]) => txt(fk)).map(([fk, l]) => `<li><b>${esc(l)}.</b> ${esc(txt(fk))}</li>`).join("")}</ul>`;
-}
+function srcRow(id, lab, help, ctl) { return `<div class="sf"><div class="sl"><label for="${id}">${esc(lab)}</label>${help ? `<div class="hint">${esc(help)}</div>` : ""}</div><div class="sc">${ctl}</div></div>`; }
 function stepMoney() {
   const cards = S.sources.map((s, i) => {
-    const def = D.SRC[s.type];
+    const def = D.SRC[s.type], H = Object.assign({}, D.FIELD_HELP, D.SRC_FIELD_HELP[s.type] || {});
     const flds = def.fields.filter(fk => !(s.opening && fk === "month")).map(fk => {
       const [l, u, st] = D.FIELD[fk], v = D.PCT_FIELDS.includes(fk) ? +((s[fk] || 0) * 100).toFixed(2) : (s[fk] ?? 0);
       const lab = s.opening && fk === "amount" ? "Balance owed" : s.opening && fk === "term" ? "Months left" : l;
-      return `<label for="src-${i}-${fk}">${lab}${u === "%" ? " (%)" : ""}<input type="number" id="src-${i}-${fk}" data-src="${i}" data-f="${fk}" min="0" step="${st}" value="${v}"></label>`;
+      const help = s.opening && fk === "amount" ? "What the business still owes on this loan when the plan starts." : s.opening && fk === "term" ? "Months of payments still to make." : H[fk];
+      return srcRow(`src-${i}-${fk}`, lab, help, `<input type="number" id="src-${i}-${fk}" data-src="${i}" data-f="${fk}" min="0" step="${st}" value="${v}"><span class="unit">${u}</span>`);
     }).join("");
-    const op = s.type === "loan" && S.existing ? `<label for="src-${i}-op" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="src-${i}-op" data-src="${i}" data-f="opening" ${s.opening ? "checked" : ""}>Already borrowed before the plan starts</label>` : "";
+    const op = s.type === "loan" && S.existing ? srcRow(`src-${i}-op`, "Already borrowed before the plan starts", "Tick this for a loan the business already has. The boxes then ask for the balance owed and the months left.", `<input type="checkbox" id="src-${i}-op" data-src="${i}" data-f="opening" ${s.opening ? "checked" : ""}>`) : "";
+    const who = srcRow(`src-${i}-who`, "Who", H.who, `<select id="src-${i}-who" data-src="${i}" data-f="who">${D.WHO.map(w => `<option ${w === s.who ? "selected" : ""}>${esc(w)}</option>`).join("")}</select>`);
     return `<details class="card" open><summary><b>${esc(def.label)}</b><span class="ty">${esc(s.who)}</span><span style="margin-left:auto"></span><button type="button" class="x" data-delsrc="${i}" aria-label="Remove this source">×</button></summary><div class="cbody">
-      <div class="row"><label for="src-${i}-who">Who<select id="src-${i}-who" data-src="${i}" data-f="who">${D.WHO.map(w => `<option ${w === s.who ? "selected" : ""}>${esc(w)}</option>`).join("")}</select></label>${flds}${op}</div><div class="what">${esc(def.what)}</div>${srcHelp(s, def)}</div></details>`;
+      <div class="what">${esc(def.what)}</div>${op}${who}${flds}</div></details>`;
   }).join("");
-  const add = `<div class="addrow"><label for="addSrc" class="unit">Add</label><select id="addSrc">${Object.entries(D.SRC).map(([k, d]) => `<option value="${k}">${esc(d.label)}</option>`).join("")}</select><button type="button" class="btn small" id="addSrcBtn">Add a source of money</button></div>`;
+  const add = `<div class="hint" style="margin-top:8px">To cover the gap shown in Outside money the plan needs, choose a source below, such as a loan, a SAFE or a grant, and press the button. Each new source opens with example terms to replace with yours.</div><div class="addrow"><label for="addSrc" class="unit">Add</label><select id="addSrc">${Object.entries(D.SRC).map(([k, d]) => `<option value="${k}">${esc(d.label)}</option>`).join("")}</select><button type="button" class="btn small" id="addSrcBtn">Add a source of money</button></div>`;
   return topField({ k: "cashBuffer", t: "usd", label: "Cash you always want in the bank" }) + `<div class="field"><span class="lab">Where the money comes from</span><div class="ctl">${evToggle("sources", "u")}${infoBtn("srcs", "sources")}</div>${guideHtml("srcs", "sources")}<div style="grid-column:1/-1">${cards}${add}</div></div>`
     + (FORMS[S.form].units ? topField({ k: "founderShares", t: "num", label: "Founders' shares or units before investors", step: 100000 }) : "") + topField({ k: "payoutPct", t: "pct", label: "Dividends or distributions, share of last year's profit" });
 }
@@ -287,7 +284,7 @@ function warnings() {
   if (S.sources.some(s => s.type === "preorder") && !S.streams.some(s => s.type === "product")) W.push("Pre-orders attach to a physical product, and this plan has none.");
   const lim = S.sources.filter(s => s.type === "loc").reduce((a, s) => a + s.amount, 0);
   if (lim > 0 && Math.max(...m.locBal) >= lim - 0.5) W.push("The line of credit is fully drawn at some point. Check the low-cash months.");
-  if (m.cash.some(c => c < -0.5)) W.push("Cash goes below zero with this funding plan. Add or move a source so it arrives earlier.");
+  if (m.cash.some(c => c < -0.5)) W.push("Cash goes below zero with this funding plan. Under Money in, add a source of money, or move one earlier, to cover the gap shown in Outside money the plan needs.");
   return W;
 }
 function ruleChecks() {

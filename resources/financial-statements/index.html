@@ -121,6 +121,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .card .row label { font-size: 12.5px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
 .card .row input, .card .row select { background: var(--field); border: 1px solid transparent; border-radius: 4px; padding: 4px 6px; font-variant-numeric: tabular-nums; }
 .card .row input[type="number"] { width: 96px; text-align: right; }
+.card .sf { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--rule); }
+.card .sf:last-child { border-bottom: 0; }
+.card .sf .sl { display: grid; gap: 2px; } .card .sf .sl label { font-size: 14px; color: var(--ink); }
+.card .sf .sc { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.card .sf input, .card .sf select { background: var(--field); border: 1px solid transparent; border-radius: 4px; padding: 5px 8px; font-variant-numeric: tabular-nums; }
+.card .sf input[type="number"] { width: 110px; text-align: right; } .card .sf select { width: 220px; max-width: 100%; }
+.card .sf .unit { font-size: 13px; color: var(--muted); min-width: 16px; }
 .addrow { display: flex; gap: 6px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
 .addrow select { background: var(--field); border: 1px solid var(--rule); border-radius: 4px; padding: 5px 8px; max-width: 100%; }
 textarea { width: 100%; min-height: 140px; background: var(--field); border: 1px solid var(--rule); border-radius: 4px; padding: 8px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
@@ -168,7 +175,7 @@ ul.plain { margin: 6px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 
 .foot { margin-top: 28px; font-size: 13px; color: var(--muted); max-width: 95ch; }
 @media (max-width: 1120px) { .main { grid-template-columns: minmax(0, 1fr); } .results { position: static; order: -1; } .answers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .wrap { padding-inline: 16px; } .answers { grid-template-columns: minmax(0, 1fr); } .field { grid-template-columns: minmax(0, 1fr); }
-  .field .ctl { justify-content: flex-start; flex-wrap: wrap; } .field select, .field input[type="text"] { width: 100%; } h1 { font-size: 28px; } .yrs.m12 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .field .ctl { justify-content: flex-start; flex-wrap: wrap; } .card .sf { grid-template-columns: minmax(0, 1fr); } .card .sf .sc { justify-content: flex-start; } .card .sf select { width: 100%; } .field select, .field input[type="text"] { width: 100%; } h1 { font-size: 28px; } .yrs.m12 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 </style>
 
 <div class="wrap">
