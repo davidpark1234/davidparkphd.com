@@ -311,18 +311,8 @@ _VID = json.loads((SITE / "_build" / "videos.json").read_text()) if (SITE / "_bu
 VIDEOS = _VID.get("items", [])
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
-# Shows (WD-55, WD-59, WD-62, WD-63). Add a show here when it launches; "first" stays None until its first episode is out.
-SHOWS = [
-    dict(key="now", tag="NOW", name="Business Now", line="Business news, checked against the evidence.",
-         about="One story in the news, what the research says about it, and what it means for founders.", first=None),
-    dict(key="story", tag="STORY", name="Business Story", line="One company's story, and the research that explains it.",
-         about="A well-known company, why it worked or failed, and the lesson founders can use.", first=None),
-]
-
-
-def show_cover(s):
-    # the approved stacked lockup, as in the videos (WD-59; Business Story's is provisional, WD-62)
-    return f"""<div class="scover"><img src="/images/shows/business-{s["key"]}-lockup.png" alt="{e(s["name"])} with David Park PhD"></div>"""
+# Every full video on the channel is a show: one list, newest first, no categories (Business Now and Business Story dropped 2026-12-06).
+SHOWS_LINE = "Short shows on business: the news, company stories and the research behind them."
 
 
 def merit_cover():
@@ -330,8 +320,9 @@ def merit_cover():
     return f'<div class="mcover"><div class="the">THE</div><div class="mtiles">{tiles}</div><div class="the">TEST</div></div>'
 
 
-def show_videos(key):
-    return [v for v in VIDEOS if v["show"] == key]
+def show_videos():
+    """Show episodes that are out, newest first (a video still without a date goes last)."""
+    return sorted(VIDEOS, key=lambda v: v["published"] or "", reverse=True)
 
 
 def when(v):
@@ -356,8 +347,6 @@ SOCIAL_LINE = re.compile(r"^(instagram|youtube|website|linkedin|tiktok|x|twitter
 
 def show_episode_page(v):
     """A page for one show episode, built from its YouTube description: summary, chapters, sources and notes."""
-    show = next((s for s in SHOWS if s["key"] == v["show"]), None)
-    name = show["name"] if show else "Video"
     blocks = [bl.strip() for bl in re.split(r"\n\s*\n", v.get("description", "")) if bl.strip()]
     about, notes, chapters, sources, seen_chapters = [], [], [], [], False
     for bl in blocks:
@@ -378,11 +367,11 @@ def show_episode_page(v):
             (notes if seen_chapters else about).append("<p>" + "<br>".join(linkify(l) for l in lines) + "</p>")
     player = f'<iframe src="https://www.youtube-nocookie.com/embed/{v["id"]}" title="{e(v["title"])}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>'
     sec = lambda title, inner: f"<h2>{title}</h2>{inner}" if inner else ""
-    others = [x for x in show_videos(v["show"]) if x["id"] != v["id"]][:3]
+    others = [x for x in show_videos() if x["id"] != v["id"]][:3]
     more = "".join(f'<li><a href="{video_href(x)}">{e(x["title"])}</a></li>' for x in others)
     body = f""" <section class="pagehead">
-  <div class="crumb"><a href="/shows/">Shows</a> / <a href="/shows/#{v["show"]}">{e(name)}</a></div>
-  <div class="kicker">{e(name)} · {when(v)}</div>
+  <div class="crumb"><a href="/shows/">Shows</a></div>
+  <div class="kicker">Show{" · " + when(v) if when(v) else ""}</div>
   <h1 class="ph1">{e(v["title"])}</h1>
  </section>
 
@@ -398,46 +387,34 @@ def show_episode_page(v):
   </div>
   <aside class="side">
    <div class="panel">
-    {show_cover(show) if show else ""}
-    <div class="kicker">Show</div>
-    <h3>{e(name)}</h3>
-    <p>{e(show["line"]) if show else ""}</p>
+    <div class="kicker">Shows</div>
+    <h3>David Park PhD</h3>
+    <p>{e(SHOWS_LINE)}</p>
     <a class="btn coral" href="https://www.youtube.com/watch?v={v["id"]}" target="_blank" rel="noopener">Watch on YouTube</a>
    </div>
-   {f'<div class="panel"><div class="kicker">More from {e(name)}</div><ul class="morelist">{more}</ul></div>' if more else ""}
+   {f'<div class="panel"><div class="kicker">More shows</div><ul class="morelist">{more}</ul></div>' if more else ""}
   </aside>
  </div>"""
     desc = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", about[0]))[:200] if about else v["title"]
-    return page(video_href(v).lstrip("/"), f"{v['title']} | {name} | David Park PhD", desc, body, "Shows",
+    return page(video_href(v).lstrip("/"), f"{v['title']} | David Park PhD", desc, body, "Shows",
                 image=f"https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg")
 
 
-def video_card(v, label):
+def video_card(v, label="Show"):
     return f"""   <a class="card" href="{video_href(v)}">
     <img src="https://i.ytimg.com/vi/{v["id"]}/hqdefault.jpg" alt="" loading="lazy">
     <div class="body">
-     <div class="kicker">{e(label)} · {when(v)}</div>
+     <div class="kicker">{e(label)}{" · " + when(v) if when(v) else ""}</div>
      <h3>{e(v["title"])}</h3>
     </div>
    </a>"""
 
 
 def home_show_cards():
-    out = []
-    for s in SHOWS:
-        vids = show_videos(s["key"])
-        latest = (f'<p class="latest-ep"><span>Latest episode</span><a href="{video_href(vids[0])}">{e(vids[0]["title"])}</a></p>' if vids
-                  else '<div class="chips"><span class="chip">First episodes coming soon</span></div>')
-        out.append(f"""   <div class="card showcard">
-    <a href="/shows/#{s["key"]}" aria-label="{e(s["name"])}">{show_cover(s)}</a>
-    <div class="body">
-     <div class="kicker">Show</div>
-     <h3><a href="/shows/#{s["key"]}">{e(s["name"])}</a></h3>
-     <p>{e(s["line"])}</p>
-     {latest}
-    </div>
-   </div>""")
-    return "<!-- shows -->\n" + "\n".join(out) + "\n   <!-- /shows -->"
+    """The homepage Shows row: the three newest shows."""
+    vids = show_videos()[:3]
+    inner = "\n".join(video_card(v) for v in vids) if vids else '   <p class="soon-note">The first shows are coming soon.</p>'
+    return "<!-- shows -->\n" + inner + "\n   <!-- /shows -->"
 
 def course_card(wide):
     chips = ('<span class="chip c">Coming soon</span><span class="chip">20 episodes</span><span class="chip">Free worksheets</span>' if COURSE_SOON
@@ -518,34 +495,18 @@ def book_page():
 
 
 def shows_index():
-    blocks = []
-    for s in SHOWS:
-        vids = show_videos(s["key"])
-        status = (f'<a class="btn coral" href="{video_href(vids[0])}">Watch the latest episode</a>' if vids
-                  else '<p class="soon-note">The first episodes are coming soon. Sign up below to hear when they are out.</p>')
-        grid = (f'\n  <div class="cards showeps">\n' + "\n".join(video_card(v, s["name"]) for v in vids) + "\n  </div>") if vids else ""
-        blocks.append(f""" <section class="tight show" id="{s["key"]}">
-  <div class="showrow">
-   {show_cover(s)}
-   <div>
-    <div class="kicker">Show</div>
-    <h2>{e(s["name"])}</h2>
-    <p class="lede">{e(s["line"])}</p>
-    <p>{e(s["about"])}</p>
-    {status}
-   </div>
-  </div>{grid}
- </section>""")
-    body = """ <section class="pagehead">
+    vids = show_videos()
+    grid = ('  <div class="cards showeps">\n' + "\n".join(video_card(v) for v in vids) + "\n  </div>") if vids \
+        else '  <p class="soon-note">The first shows are coming soon. Sign up below to hear when they are out.</p>'
+    body = f""" <section class="pagehead">
   <div class="kicker">Shows</div>
   <h1 class="ph1">Shows</h1>
-  <p class="lede">Short shows on business, each one checked against the research.</p>
+  <p class="lede">{e(SHOWS_LINE)} Each one is checked against the evidence. The newest is first.</p>
  </section>
-""" + "\n".join(blocks)
-    other = show_videos("other")
-    if other:
-        body += '\n <section class="tight show" id="more">\n  <div class="head"><h2>More videos</h2></div>\n  <div class="cards">\n' + "\n".join(video_card(v, "Video") for v in other) + "\n  </div>\n </section>"
-    return page("shows/index.html", "Shows | David Park PhD", "Business Now and Business Story with David Park PhD: business news and company stories, checked against the research.", body, "Shows")
+ <section class="tight show" id="all">
+{grid}
+ </section>"""
+    return page("shows/index.html", "Shows | David Park PhD", "Short business shows from David Park PhD: the news, company stories and the research behind them.", body, "Shows")
 
 
 def courses_index():
@@ -686,11 +647,11 @@ def resources_index():
 def home_latest():
     """The homepage banner and its two episode cards: the newest episode that is out (or episode 1) and the one after it."""
     from datetime import date as _d
-    fresh = [v for v in VIDEOS if v["show"] != "other" and v["published"] and (_d.today() - _d.fromisoformat(v["published"])).days <= 14]
+    fresh = [v for v in show_videos() if v["published"] and (_d.today() - _d.fromisoformat(v["published"])).days <= 14]
     show_strip = None
     if fresh:
-        v = fresh[0]; name = next(s["name"] for s in SHOWS if s["key"] == v["show"])
-        show_strip = f'<div class="strip">New on {e(name)}. <a href="{video_href(v)}"><b>{e(v["title"])}</b></a> Watch it now.</div>'
+        v = fresh[0]
+        show_strip = f'<div class="strip">New show. <a href="{video_href(v)}"><b>{e(v["title"])}</b></a> Watch it now.</div>'
     if COURSE_SOON:
         return (show_strip or '<div class="strip">Coming soon. <b>Evidence-Based Entrepreneurship</b>, a free course in 20 short episodes, each with a free worksheet.</div>',
                 "<!-- latest -->\n" + course_hero("h2", "home") + "\n   <!-- /latest -->")
@@ -753,7 +714,7 @@ def signup_pages():
 
 def main():
     urls = [BASE + "/", BASE + "/about.html", shows_index(), courses_index(), resources_index(), book_page(), workbook_page()]
-    urls += [show_episode_page(v) for v in VIDEOS]
+    urls += [show_episode_page(v) for v in show_videos()]
     episodes_redirect()
     eps = [x for x in EPISODES]
     for i, ep in enumerate(eps):

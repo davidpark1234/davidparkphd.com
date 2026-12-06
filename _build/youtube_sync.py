@@ -2,10 +2,9 @@
 
 Reads the channel's public feed (no key needed) and sorts every new full video (Shorts are skipped):
   1. a Merit Test episode, matched by its title to build.py's EPISODES, goes into _build/youtube.json;
-  2. a show episode goes into _build/videos.json under its show, found by the show's YouTube playlist
-     ("Business Now", "Business Story", the names in build.py's SHOWS) or by the show name in the title or description;
-  3. any other full video goes into _build/videos.json as "other" (More videos on the Shows page).
-A video that mentions The Merit Test but matches no planned title is left out, so it never lands in a show by mistake.
+  2. every other full video is a show and goes into _build/videos.json, listed on the Shows page newest first.
+There are no show categories (Business Now and Business Story were dropped, 2026-12-06).
+A video that mentions The Merit Test but matches no planned title still goes on the Shows page, with a warning.
 Prints what it found. Exit code 0 always, so a quiet run is not an error.
 
 Usage
@@ -45,11 +44,6 @@ def episodes():
     """Merit Test episode numbers and titles straight from build.py's EPISODES list, without running the build."""
     src = (HERE / "build.py").read_text()
     return [(int(n), t) for n, t in re.findall(r'dict\(n=(\d+),.*?title="([^"]+)"', src, re.S)]
-
-
-def shows():
-    """(key, name) of each show in build.py's SHOWS."""
-    return re.findall(r'dict\(key="(\w+)", tag="\w+", name="([^"]+)"', (HERE / "build.py").read_text())
 
 
 def fetch(url, tries=3):
@@ -112,22 +106,6 @@ def channel_page_entries(known):
     return out
 
 
-def find_playlists(names):
-    """Playlist ids by name, read from the channel's playlists page (best effort; a playlist id set by hand always wins)."""
-    page = fetch(f"https://www.youtube.com/channel/{CHANNEL_ID}/playlists?hl=en", tries=1)
-    if not page:
-        return {}
-    html = page.decode("utf8", "ignore")
-    ids = [(m.start(), m.group(1)) for m in re.finditer(r'"(?:playlistId|contentId)":"(PL[\w-]{10,})"', html)]
-    found = {}
-    for name in names:
-        spots = [m.start() for m in re.finditer(re.escape(json.dumps(name)), html)]
-        best = min(((abs(s - p), pid) for s in spots for p, pid in ids), default=None)
-        if best and best[0] < 4000:
-            found[name] = best[1]
-    return found
-
-
 def is_short(vid):
     """YouTube answers /shorts/<id> with 200 for a Short and redirects a normal video to /watch."""
     class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -146,7 +124,7 @@ def main():
     dry = "--dry-run" in sys.argv
     ids = json.loads(IDS.read_text()) if IDS.exists() else {}
     store = json.loads(VIDEOS.read_text()) if VIDEOS.exists() else {}
-    store.setdefault("items", []); store.setdefault("playlists", {}); store.setdefault("shorts", [])
+    store.setdefault("items", []); store.setdefault("shorts", [])
     known = set(ids.values()) | {v["id"] for v in store["items"]} | set(store["shorts"])
     raw = fetch(FEED)
     from_page = raw is None
@@ -159,19 +137,6 @@ def main():
     else:
         feed = entries(raw)
     new = [v for v in feed if v["id"] and v["id"] not in known]
-    show_list = shows()
-    if new:
-        missing = [n for k, n in show_list if k not in store["playlists"]]
-        for name, pid in find_playlists(missing).items():
-            key = next(k for k, n in show_list if n == name); store["playlists"][key] = pid
-            print(f"playlist {name}: {pid}")
-    members = {}
-    for key, pid in store["playlists"].items():
-        pl = fetch("https://www.youtube.com/feeds/videos.xml?playlist_id=" + pid, tries=1) if new else None
-        if pl:
-            members[key] = {v["id"] for v in entries(pl)}
-        else:
-            members[key] = set(page_ids("https://www.youtube.com/playlist?list=" + pid + "&hl=en") or []) if new else set()
     open_eps = [(n, t) for n, t in episodes() if str(n) not in ids]
     changed = []
     for v in new:
@@ -184,21 +149,21 @@ def main():
             print(f"Merit Test episode {best[0]}: {v['id']} {v['title']!r} (title match {score:.2f})")
             ids[str(best[0])] = v["id"]; open_eps.remove(best); changed.append(f"ep{best[0]}")
             continue
-        text = (v["title"] + " " + v["description"]).lower()
-        if "merit test" in text and not any(n.lower() in text for k, n in show_list):
-            print(f"::warning::{v['id']} {v['title']!r} mentions The Merit Test but matches no planned title; add it to EPISODES in build.py")
-            continue
-        show = next((k for k, n in show_list if v["id"] in members.get(k, set())), None) \
-            or next((k for k, n in show_list if n.lower() in text), None) or "other"
-        print(f"{show}: {v['id']} {v['title']!r} ({v['published']})")
-        store["items"].append(dict(id=v["id"], title=v["title"], published=v["published"], show=show,
-                                   slug=slugify(v["title"]), description=v["description"])); changed.append(show)
+        if "merit test" in v["title"].lower():
+            print(f"::warning::{v['id']} {v['title']!r} looks like a Merit Test episode but matches no planned title; it goes on the Shows page until it is added to EPISODES in build.py")
+        print(f"show: {v['id']} {v['title']!r} ({v['published']})")
+        store["items"].append(dict(id=v["id"], title=v["title"], published=v["published"],
+                                   slug=slugify(v["title"]), description=v["description"])); changed.append("show")
     by_id = {v["id"]: v for v in feed}
     for it in store["items"]:                      # keep each page in step with its YouTube description and title
         f = by_id.get(it["id"])
         if f and f.get("title") and (it.get("description") != f["description"] or it["title"] != f["title"]):
             it["description"], it["title"] = f["description"], f["title"]; changed.append("updated " + it["id"])
         it.setdefault("slug", slugify(it["title"]))  # the address stays the same even if the title changes later
+        if not it.get("published"):                # a date the feed did not give: read it from the video's page
+            d = watch_details(it["id"])
+            if d and d["published"]:
+                it["published"] = d["published"]; changed.append("dated " + it["id"])
     if changed and not dry:
         IDS.write_text(json.dumps(dict(sorted(ids.items(), key=lambda x: int(x[0]))), indent=1) + "\n")
         # newest first; on the same day the one added later (uploaded later) comes first
