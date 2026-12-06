@@ -503,6 +503,9 @@ def book_page():
    <div class="tbox">
     <h3>Who it's for</h3>
     <p>Anyone with a business idea who wants to find out, before betting too much on it, whether it's worth pursuing. You don't need a business background.</p>
+    <h3 style="margin-top:22px">Free workbook</h3>
+    <p>The MERIT Opportunity Assessment Workbook goes with the book: ten outputs that take your own idea from a first assessment to a decision. It's a free download.</p>
+    <p><a class="btn coral" href="/workbook/">Get the workbook</a></p>
     <h3 style="margin-top:22px">Start free now</h3>
     <p>The free course, Evidence-Based Entrepreneurship, covers the same questions in short episodes, each with a one-page worksheet.</p>
     <p><a class="btn ghost" href="/courses/">See the course</a><a class="btn ghost" href="/resources/">Free worksheets</a></p>
@@ -586,11 +589,77 @@ def episodes_redirect():
 """)
 
 
+WORKBOOK = dict(pdf="merit-opportunity-assessment-workbook.pdf", docx="merit-opportunity-assessment-workbook.docx",
+                img="workbook-cover-preview.webp", pages=57)
+WORKBOOK_OUTPUTS = [
+    ("I. Find a Real Opportunity", [(1, "Initial MERIT assessment"), (2, "First customer and evidence")]),
+    ("II. Test Before You Commit", [(3, "The guess to test first"), (4, "Decision rules and your limit")]),
+    ("III. Build a Business That Wins", [(5, "Edge and barriers"), (6, "Business and economic model"),
+                                         (7, "Price and winning customers"), (8, "Making it work and the team")]),
+    ("IV. Decide Whether to Bet", [(9, "Projections and funding strategy"), (10, "The evidence-based case")]),
+]
+
+
+def workbook_offer(heading_tag="h2"):
+    """BK-51: the workbook is a free download, no code and no email."""
+    w = WORKBOOK
+    kb = lambda k: round((SITE / "resources" / w[k]).stat().st_size / 1024)
+    mb = f'{(SITE / "resources" / w["pdf"]).stat().st_size / 1048576:.1f}'
+    return f"""  <div class="offer">
+   <img src="/images/{w["img"]}" alt="Cover of the MERIT Opportunity Assessment Workbook by David Park, PhD, showing the five MERIT questions and the four parts.">
+   <div>
+    <div class="kicker">Free workbook</div>
+    <{heading_tag}>MERIT Opportunity Assessment Workbook</{heading_tag}>
+    <p>The workbook that goes with the book The Merit Test. Ten outputs take one business idea from a first assessment to a decision you can defend, with sheets for testing, pricing, cash and the case you'd make to a skeptic. It works on its own, too.</p>
+    <a class="btn coral" href="/resources/{w["pdf"]}" download>Download the workbook (PDF, {mb} MB)</a>
+    <a class="btn ghost" href="/resources/{w["docx"]}" download>Editable Word version ({kb("docx")} KB)</a>
+    <div class="fine">{w["pages"]} pages, US letter. Free to print, copy and fill in for your own use.</div>
+   </div>
+  </div>"""
+
+
+def workbook_page():
+    rows = "".join(
+        f'<p><b>{e(part)}</b><br>' + "<br>".join(f"{n}. {e(name)}" for n, name in outs) + "</p>"
+        for part, outs in WORKBOOK_OUTPUTS)
+    body = f""" <section class="pagehead">
+  <div class="kicker">Free download</div>
+  <h1 class="ph1">The MERIT <span class="mark">Workbook</span></h1>
+  <p class="lede">Put your own business idea through the test, one sheet at a time.</p>
+ </section>
+ <section class="tight">
+{workbook_offer()}
+ </section>
+ <section class="tight">
+  <div class="topics">
+   <div class="tbox">
+    <h3>The ten outputs</h3>
+    {rows}
+    <p>Plus add-ons for industry analysis, milestones, critical risks and a pitch outline, and templates for a decision journal, a stop memo and a problem journal.</p>
+   </div>
+   <div class="tbox">
+    <h3>How to use it</h3>
+    <p>Pick one business idea and write it on the cover. Work in order if you're starting from scratch, or turn to the sheet for the decision in front of you. Each sheet names the chapter of the book that goes deeper.</p>
+    <p>Copy a sheet whenever you run a new test or change course, and keep the old ones. The record of what you believed and what you found is part of the point.</p>
+    <h3 style="margin-top:22px">More free tools</h3>
+    <p><a class="btn ghost" href="/resources/financial-statements/">Startup Financials</a><a class="btn ghost" href="/resources/">All resources</a></p>
+   </div>
+  </div>
+ </section>"""
+    return page("workbook/index.html", "Free MERIT Workbook | David Park PhD",
+                "The free MERIT Opportunity Assessment Workbook from David Park PhD: ten outputs that take a business idea from a first assessment to a decision. PDF and editable Word.",
+                body, "Resources", image="workbook-cover-preview.webp")
+
+
 def resources_index():
     body = f""" <section class="pagehead">
   <div class="kicker">Free resources</div>
   <h1 class="ph1">Resources</h1>
   <p class="lede">One-page worksheets that go with the episodes, for working through your own idea. Free to use and share with credit.</p>
+ </section>
+ <section class="tight">
+  <div class="head"><h2>Workbook</h2></div>
+{workbook_offer()}
  </section>
  <section class="tight">
   <div class="head"><h2>Worksheets</h2></div>
@@ -610,7 +679,7 @@ def resources_index():
    <p>A new worksheet comes with each episode, and short guides for hands-on steps will follow. New ones appear here first.</p>
   </div>
  </section>"""
-    return page("resources/index.html", "Resources | David Park PhD", "Free worksheets and a free financial statements tool from David Park PhD.", body, "Resources")
+    return page("resources/index.html", "Resources | David Park PhD", "The free MERIT workbook, worksheets and a free financial statements tool from David Park PhD.", body, "Resources")
 
 
 
@@ -683,7 +752,7 @@ def signup_pages():
 
 
 def main():
-    urls = [BASE + "/", BASE + "/about.html", shows_index(), courses_index(), resources_index(), book_page()]
+    urls = [BASE + "/", BASE + "/about.html", shows_index(), courses_index(), resources_index(), book_page(), workbook_page()]
     urls += [show_episode_page(v) for v in VIDEOS]
     episodes_redirect()
     eps = [x for x in EPISODES]
@@ -695,6 +764,7 @@ def main():
         signup_pages()
     for k, w in WORKSHEETS.items():
         urls.append(f"{BASE}/resources/{w['pdf']}")
+    urls.append(f"{BASE}/resources/{WORKBOOK['pdf']}")
     sync_shared("index.html")
     sync_shared("about.html", "About")
     today = date.today().isoformat()
