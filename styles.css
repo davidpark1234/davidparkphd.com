@@ -373,3 +373,5 @@ footer a.logo{opacity:1}
 @media (max-width:860px){.bookhead{grid-template-columns:1fr}.bookhead img{max-width:200px}}
 /* homepage headline in the YouTube banner's two-line form (TP-154) */
 .intro2 h1 .sub-h1{display:block;margin-top:6px;font-family:Nunito,system-ui,sans-serif;font-style:italic;font-weight:700;font-size:.46em;line-height:1.2;letter-spacing:0;color:var(--teal)}
+.intro2{text-align:center}
+.intro2 p{margin-left:auto;margin-right:auto}
