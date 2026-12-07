@@ -418,3 +418,19 @@ footer a.logo{opacity:1}
 @media (max-width:860px){.srow{grid-auto-columns:72%;gap:12px}.snav{display:none}}
 @media (prefers-reduced-motion:reduce){.srow{scroll-behavior:auto}.hub .hc{transition:none}}
 nav.hub{display:grid;align-items:stretch;justify-content:normal;padding:0;height:auto}
+/* phone: one card at a time (cards slide on a timer; shows swipe by hand) */
+.swipe-hint,.hub-dots{display:none}
+@media (max-width:600px){
+ nav.hub{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:100%;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+ nav.hub::-webkit-scrollbar{display:none}
+ nav.hub .hc{scroll-snap-align:start;margin:0 2px}
+ nav.hub .hc:hover{transform:none;box-shadow:none}
+ .hub p{display:block;font-size:15px}
+ .hub h3{font-size:24px}
+ .hub-dots{display:flex;justify-content:center;gap:8px;margin:12px 0 4px}
+ .hub-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+ .hub-dots i.on{background:var(--coral)}
+ .srow{grid-auto-columns:100%;gap:12px;scrollbar-width:none}
+ .srow::-webkit-scrollbar{display:none}
+ .swipe-hint{display:block;margin:-14px 0 12px;font-size:14px;font-weight:700;color:var(--slate)}
+}

@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,800&family=Oswald:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=70de9c19">
+<link rel="stylesheet" href="/styles.css?v=89808d44">
 </head>
 <body>
 <div class="strip">New show. <a href="/episodes/the-end-of-app-business.html"><b>The End of App Business</b></a> Watch it now.</div>
@@ -31,7 +31,7 @@
  </div>
 
  <!-- four doors: Shows, Courses, Resources, Book -->
- <nav class="hub" aria-label="Sections">
+ <nav class="hub" id="hub" aria-label="Sections">
   <!-- hub -->
   <a class="hc" href="/shows/"><img src="https://i.ytimg.com/vi/2PZ4aSoNIJ0/hqdefault.jpg" alt=""><div class="b"><h3>Shows</h3><p>Short shows on business news and company stories, checked against the research.</p><span class="go">Watch the shows →</span></div></a>
   <a class="hc" href="/courses/"><div class="hgrid"><img src="/images/david-park-headshot.webp" alt=""></div><div class="b"><h3>Courses</h3><p>Evidence-Based Entrepreneurship, a free course in 19 short episodes.</p><span class="go">See the course →</span></div></a>
@@ -42,6 +42,7 @@
 
  <section id="shows" class="tight">
   <div class="head"><h2>Shows</h2><a href="/shows/">All shows</a></div>
+  <p class="swipe-hint">Swipe for older shows →</p>
   <div class="srow-wrap">
    <button class="snav prev" type="button" aria-label="Earlier shows">←</button>
   <div class="srow" id="srow" tabindex="0" aria-label="Recent shows, scroll sideways for more">
@@ -209,6 +210,25 @@ function step(d){r.scrollBy({left:d*r.clientWidth*0.9,behavior:'smooth'})}
 document.querySelectorAll('.srow-wrap .snav').forEach(function(b){b.addEventListener('click',function(){step(b.classList.contains('next')?1:-1)})});
 function upd(){var w=r.closest('.srow-wrap');w.classList.toggle('at-start',r.scrollLeft<8);w.classList.toggle('at-end',r.scrollLeft+r.clientWidth>r.scrollWidth-8)}
 r.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();})();
+</script>
+<script>
+/* Phone: the four cards show one at a time and advance every 4.5 s; a touch pauses it; dots show where you are */
+(function(){var hub=document.getElementById('hub');if(!hub)return;
+var mq=window.matchMedia('(max-width:600px)'),rm=window.matchMedia('(prefers-reduced-motion: reduce)');
+var cards=hub.querySelectorAll('.hc'),dots=document.createElement('div');dots.className='hub-dots';dots.setAttribute('aria-hidden','true');
+cards.forEach(function(){dots.appendChild(document.createElement('i'))});hub.after(dots);
+var timer=null,paused=false,resume=null;
+function idx(){return Math.round(hub.scrollLeft/hub.clientWidth)}
+function mark(){var k=idx();dots.querySelectorAll('i').forEach(function(d,j){d.classList.toggle('on',j===k)})}
+function go(k){hub.scrollTo({left:k*hub.clientWidth,behavior:rm.matches?'auto':'smooth'})}
+function tick(){if(!paused&&mq.matches)go((idx()+1)%cards.length)}
+function start(){stop();if(mq.matches&&!rm.matches)timer=setInterval(tick,4500)}
+function stop(){if(timer)clearInterval(timer);timer=null}
+function pause(){paused=true;clearTimeout(resume);resume=setTimeout(function(){paused=false},9000)}
+hub.addEventListener('touchstart',pause,{passive:true});hub.addEventListener('pointerdown',pause);
+hub.addEventListener('scroll',mark,{passive:true});
+document.addEventListener('visibilitychange',function(){document.hidden?stop():start()});
+mq.addEventListener('change',start);mark();start();})();
 </script>
 </body>
 </html>
