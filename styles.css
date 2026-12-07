@@ -375,3 +375,11 @@ footer a.logo{opacity:1}
 .intro2 h1 .sub-h1{display:block;margin-top:6px;font-family:Nunito,system-ui,sans-serif;font-style:italic;font-weight:700;font-size:.46em;line-height:1.2;letter-spacing:0;color:var(--teal)}
 .intro2{text-align:center}
 .intro2 p{margin-left:auto;margin-right:auto}
+/* homepage Shows: titles only */
+.showlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.showlist li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:16px 4px;border-bottom:1px solid var(--line)}
+.showlist a{font:600 24px/1.25 Oswald,"Avenir Next Condensed",sans-serif;color:var(--navy);text-decoration:none}
+.showlist a:hover,.showlist a:focus-visible{color:var(--coral)}
+.showlist span{flex:none;font-size:14px;font-weight:700;color:var(--slate)}
+#about{padding-top:48px}
+@media (max-width:560px){.showlist li{flex-direction:column;gap:2px}.showlist a{font-size:20px}}

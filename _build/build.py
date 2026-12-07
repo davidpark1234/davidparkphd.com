@@ -413,7 +413,9 @@ def video_card(v, label="Show"):
 def home_show_cards():
     """The homepage Shows row: the three newest shows."""
     vids = show_videos()[:3]
-    inner = "\n".join(video_card(v) for v in vids) if vids else '   <p class="soon-note">The first shows are coming soon.</p>'
+    # titles only, no thumbnails (David, 2026-12-06)
+    inner = ("\n".join(f'   <li><a href="{video_href(v)}">{e(v["title"])}</a><span>{when(v)}</span></li>' for v in vids)
+             if vids else '   <li class="soon-note">The first shows are coming soon.</li>')
     return "<!-- shows -->\n" + inner + "\n   <!-- /shows -->"
 
 def course_card(wide):
