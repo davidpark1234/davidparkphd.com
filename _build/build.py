@@ -421,12 +421,40 @@ def video_card(v, label="Show"):
 
 
 def home_show_cards():
-    """The homepage Shows row: the three newest shows."""
-    vids = show_videos()[:3]
-    # titles only, no thumbnails (David, 2026-12-06)
-    inner = ("\n".join(f'   <li><a href="{video_href(v)}">{e(v["title"])}</a><span>{when(v)}</span></li>' for v in vids)
-             if vids else '   <li class="soon-note">The first shows are coming soon.</li>')
-    return "<!-- shows -->\n" + inner + "\n   <!-- /shows -->"
+    """The homepage Shows row: recent shows with thumbnails, swiped or scrolled sideways (David, 2026-12-06)."""
+    vids = show_videos()[:12]
+    if not vids:
+        return '<!-- shows -->\n   <p class="soon-note">The first shows are coming soon.</p>\n   <!-- /shows -->'
+    cards = "\n".join(f"""   <a class="sc" href="{video_href(v)}">
+    <img src="https://i.ytimg.com/vi/{v["id"]}/hqdefault.jpg" alt="" loading="lazy">
+    <div class="sb"><div class="kicker">{when(v)}</div><h3>{e(v["title"])}</h3></div>
+   </a>""" for v in vids)
+    return "<!-- shows -->\n" + cards + "\n   <!-- /shows -->"
+
+
+def home_hub():
+    """The four picture cards under the headline: Shows, Courses, Resources, Book (option A, David, 2026-12-06)."""
+    from datetime import date as _d
+    vids = show_videos()
+    show_img = (f'<img src="https://i.ytimg.com/vi/{vids[0]["id"]}/hqdefault.jpg" alt="">' if vids
+                else '<div class="paperbg"></div>')
+    n = len(vids)
+    book_tag = "Out December 21" if _d.today() < _d(2026, 12, 21) else "Out now"
+    course_tag = "Free · coming soon" if COURSE_SOON else "Free · 19 episodes"
+    cards = [
+        ("/shows/", show_img, f"{n} show{'s' if n != 1 else ''}", "Shows",
+         "Short shows on business news and company stories, checked against the research.", "Watch the shows"),
+        ("/courses/", '<div class="hgrid"><img src="/images/david-park-headshot.webp" alt=""></div>', course_tag, "Courses",
+         "Evidence-Based Entrepreneurship, a free course in 19 short episodes.", "See the course"),
+        ("/resources/", '<div class="paperbg"><img class="sheet" src="/images/worksheet-01-preview.jpg" alt=""></div>', "Free · no sign-up", "Resources",
+         "Free worksheets, the MERIT workbook and the Startup Financials tool.", "Get the resources"),
+        ("/book/", '<div class="paperbg"><img class="cover" src="/images/the-merit-test-cover.webp" alt=""></div>', book_tag, "Book",
+         "The MERIT Test: five questions to answer before you bet on a business idea.", "About the book"),
+    ]
+    out = "".join(f"""
+  <a class="hc" href="{h}">{img}<div class="b"><div class="kicker">{tag}</div><h3>{t}</h3><p>{d}</p><span class="go">{c} →</span></div></a>"""
+                  for h, img, tag, t, d, c in cards)
+    return "<!-- hub -->" + out + "\n  <!-- /hub -->"
 
 def course_card(wide):
     chips = ('<span class="chip c">Coming soon</span><span class="chip">19 episodes</span><span class="chip">Free worksheets</span>' if COURSE_SOON
@@ -693,6 +721,7 @@ def sync_shared(path, active=None):
         s = re.sub(r'<div class="strip">.*?</div>', lambda m: strip, s, count=1, flags=re.S)
         s = re.sub(r"<!-- latest -->.*?<!-- /latest -->", lambda m: latest, s, count=1, flags=re.S)
         s = re.sub(r"<!-- shows -->.*?<!-- /shows -->", lambda m: home_show_cards(), s, count=1, flags=re.S)
+        s = re.sub(r"<!-- hub -->.*?<!-- /hub -->", lambda m: home_hub(), s, count=1, flags=re.S)
     p.write_text(s)
 
 
