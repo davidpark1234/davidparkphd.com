@@ -452,7 +452,7 @@ def home_hub():
          "The MERIT Test: five questions to answer before you bet on a business idea.", "About the book"),
     ]
     out = "".join(f"""
-  <a class="hc" href="{h}">{img}<div class="b"><div class="kicker">{tag}</div><h3>{t}</h3><p>{d}</p><span class="go">{c} →</span></div></a>"""
+  <a class="hc" href="{h}">{img}<div class="b"><h3>{t}</h3><p>{d}</p><span class="go">{c} →</span></div></a>"""
                   for h, img, tag, t, d, c in cards)
     return "<!-- hub -->" + out + "\n  <!-- /hub -->"
 
