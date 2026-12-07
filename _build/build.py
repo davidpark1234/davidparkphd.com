@@ -24,13 +24,23 @@ BASE = "https://www.davidparkphd.com"
 import hashlib
 CSS_V = hashlib.sha1((SITE / "styles.css").read_bytes()).hexdigest()[:8]
 
+# The book's four parts (VS-356, 2026-12-06), series order v7: a kickoff and 19 episodes
+# (ENT lectures/Series plan/Series relaunch map v1 (2026-12-06).md).
 PARTS = [
-    ("Is there anything here?", 1, 4),
-    ("Can it work, and is it worth it for you?", 5, 10),
-    ("How do you find out before you bet too much?", 11, 14),
-    ("Can you build it and get the resources?", 15, 17),
-    ("Can you make the case, and should you go ahead?", 18, 20),
+    ("Find a Real Opportunity", 1, 4),
+    ("Test Before You Commit", 5, 6),
+    ("Build a Business That Wins", 7, 14),
+    ("Decide Whether to Bet", 15, 19),
 ]
+PART_WAYS = ["Think like a strategist", "Learn like a scientist", "Build like an engineer", "Decide like an investor"]
+COURSE_TITLES = ["Why a Good Idea Isn't Enough", "Where Do Good Opportunities Come From?", "Who Should Be Your First Customer?",
+                 "Why Can't You Trust What Customers Tell You?", "What Should You Test First in Your Business Idea?",
+                 "When Should You Change or Drop Your Business Idea?", "Why Would Anyone Switch to You?",
+                 "Should You Worry About Someone Stealing Your Idea?", "How Will Your Business Make Money?",
+                 "Why Do Popular Businesses Go Broke?", "How Much Should You Charge?", "How Will Customers Find and Buy From You?",
+                 "What Could Stop Your Business Before It Starts?", "Who Should You Start This Business With?",
+                 "How Much Money Do You Need to Get Started?", "Can a Profitable Business Run Out of Cash?",
+                 "Whose Money Should You Take?", "Why Do Polished Pitches Still Fail?", "Is It Worth It for You?"]
 
 # Episodes with a decided upload title (Series plan/Episode titles.md). Later ones appear as they are decided.
 EPISODES = [
@@ -288,7 +298,7 @@ def episodes_index():
     body = f""" <section class="pagehead">
   <div class="kicker">Evidence-Based Entrepreneurship Series</div>
   <h1 class="ph1">Episodes</h1>
-  <p class="lede">Twenty episodes on one question. You have a business idea. Is it worth pursuing? Each one comes with a free worksheet.</p>
+  <p class="lede">Nineteen episodes on one question. You have a business idea. Is it worth pursuing? Each one comes with a free worksheet.</p>
  </section>
  <section class="tight">
   <div class="cards">
@@ -296,7 +306,7 @@ def episodes_index():
   </div>
  </section>
  <section>
-  <div class="head"><h2>The series in five parts</h2></div>
+  <div class="head"><h2>The series in four parts</h2></div>
   <div class="parts">{"".join(parts)}</div>
  </section>"""
     return page("episodes/index.html", "Episodes | David Park PhD", "All episodes of the Evidence-Based Entrepreneurship series from David Park PhD, with a free worksheet for each.", body, "Episodes")
@@ -419,7 +429,7 @@ def home_show_cards():
     return "<!-- shows -->\n" + inner + "\n   <!-- /shows -->"
 
 def course_card(wide):
-    chips = ('<span class="chip c">Coming soon</span><span class="chip">20 episodes</span><span class="chip">Free worksheets</span>' if COURSE_SOON
+    chips = ('<span class="chip c">Coming soon</span><span class="chip">19 episodes</span><span class="chip">Free worksheets</span>' if COURSE_SOON
              else '<span class="chip c">MERIT</span><span class="chip">Free worksheets</span>')
     return f"""   <a class="card coursecard{" wide" if wide else ""}" href="/courses/">
     {merit_cover()}
@@ -517,7 +527,8 @@ def courses_index():
         out = [x for x in EPISODES if a <= x["n"] <= bb and ep_href(x)]
         status = "Coming soon" if COURSE_SOON else (", ".join(f'<a href="{ep_href(x)}">Episode {x["n"]} {"is out" if x["youtube"] else "coming soon"}</a>' for x in out) or "Coming soon")
         rng = f"Episodes {a} and {bb}" if bb == a + 1 else f"Episodes {a} to {bb}"
-        parts.append(f'<div class="part"><b>{i}</b><div><h3>{e(name)}</h3><small>{rng}. {status}</small></div></div>')
+        eps = "".join(f"<li><span>{n}</span>{e(COURSE_TITLES[n - 1])}</li>" for n in range(a, bb + 1))
+        parts.append(f'<div class="part"><b>{i}</b><div><h3>{e(name)}</h3><small><em>{PART_WAYS[i - 1]}.</em> {rng}. {status}</small><ol class="eplist">{eps}</ol></div></div>')
     merit = "".join(f"<span><b>{l}</b>{w}</span>" for l, w in [("M", "Market"), ("E", "Edge"), ("R", "Returns"), ("I", "Implementation"), ("T", "Team")])
     first = next((x for x in EPISODES if ep_href(x)), EPISODES[0])
     body = f""" <section class="pagehead tight-top">
@@ -532,14 +543,14 @@ def courses_index():
     <div class="merit">{merit}</div>
    </div>
    <div class="tbox">
-    <h3>The course in five parts</h3>
-    <p>From a first idea to the decision to go ahead.</p>
+    <h3>The course in four parts</h3>
+    <p>A short kickoff, then 19 episodes, from a first idea to the decision to go ahead.</p>
     <div class="parts">{"".join(parts)}</div>
    </div>
   </div>
  </section>"""
     return page("courses/index.html", "Evidence-Based Entrepreneurship | Free course | David Park PhD",
-                ("Coming soon. " if COURSE_SOON else "") + "Evidence-Based Entrepreneurship, a free course from David Park PhD: 20 short episodes on whether a business idea is worth pursuing, built on his Merit Test framework, with a free worksheet for each.", body, "Courses")
+                ("Coming soon. " if COURSE_SOON else "") + "Evidence-Based Entrepreneurship, a free course from David Park PhD: 19 short episodes on whether a business idea is worth pursuing, built on his Merit Test framework, with a free worksheet for each.", body, "Courses")
 
 
 def episodes_redirect():
@@ -655,7 +666,7 @@ def home_latest():
         v = fresh[0]
         show_strip = f'<div class="strip">New show. <a href="{video_href(v)}"><b>{e(v["title"])}</b></a> Watch it now.</div>'
     if COURSE_SOON:
-        return (show_strip or '<div class="strip">Coming soon. <b>Evidence-Based Entrepreneurship</b>, a free course in 20 short episodes, each with a free worksheet.</div>',
+        return (show_strip or '<div class="strip">Coming soon. <b>Evidence-Based Entrepreneurship</b>, a free course in 19 short episodes, each with a free worksheet.</div>',
                 "<!-- latest -->\n" + course_hero("h2", "home") + "\n   <!-- /latest -->")
     out = [x for x in EPISODES if x["youtube"] and ep_href(x)]
     latest = out[-1] if out else EPISODES[0]

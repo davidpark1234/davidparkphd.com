@@ -383,3 +383,8 @@ footer a.logo{opacity:1}
 .showlist span{flex:none;font-size:14px;font-weight:700;color:var(--slate)}
 #about{padding-top:48px}
 @media (max-width:560px){.showlist li{flex-direction:column;gap:2px}.showlist a{font-size:20px}}
+/* Courses page: episode titles under each part */
+.part small em{font-style:italic;color:var(--teal)}
+.eplist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.eplist li{display:flex;gap:10px;font-size:15px;line-height:1.35;color:var(--ink)}
+.eplist li span{flex:none;width:22px;text-align:right;font-weight:700;color:var(--slate)}
