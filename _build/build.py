@@ -500,7 +500,7 @@ def book_page():
     qs = "".join(f'<li><b>{l}</b><div><strong>{e(w)}</strong>{e(q)}</div></li>' for l, w, q in merit)
     body = f""" <section class="pagehead">
   <div class="offer book bookhead">
-   <img src="/images/the-merit-test-cover.webp?v=20261101" width="560" height="840" alt="Cover of The Merit Test by David Park PhD, an evidence-based startup guide. The word MERIT is spelled in five large tiles, with the R tile in coral and slightly askew.">
+   <img src="/images/the-merit-test-cover.webp?v=20261209" width="560" height="840" alt="Cover of The Merit Test by David Park PhD, an evidence-based startup guide. Navy cover with the word MERIT spelled in five white tiles, the R tile in coral and slightly askew.">
    <div>
     <div class="kicker">Book, coming soon</div>
     <h1 class="ph1">The <span class="mark">Merit Test</span></h1>
