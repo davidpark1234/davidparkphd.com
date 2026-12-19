@@ -439,7 +439,7 @@ def home_hub():
     show_img = (f'<img src="https://i.ytimg.com/vi/{vids[0]["id"]}/hqdefault.jpg" alt="">' if vids
                 else '<div class="paperbg"></div>')
     n = len(vids)
-    book_tag = "Out December 21" if _d.today() < _d(2026, 12, 21) else "Out now"
+    book_tag = "Out January 4" if _d.today() < _d(2027, 1, 4) else "Out now"
     course_tag = "Free · coming soon" if COURSE_SOON else "Free · 19 episodes"
     cards = [
         ("/shows/", show_img, f"{n} show{'s' if n != 1 else ''}", "Shows",
@@ -495,18 +495,18 @@ def course_hero(tag, where):
 
 
 def book_page():
-    """The Merit Test, the book (BK-18: Amazon and the email list at launch; until then, coming soon)."""
+    """The Merit Test, the book (BK-18: Amazon and the email list at launch; release January 4, 2027 on Amazon, David 2026-12-19)."""
     merit = EPISODES[0]["merit"]
     qs = "".join(f'<li><b>{l}</b><div><strong>{e(w)}</strong>{e(q)}</div></li>' for l, w, q in merit)
     body = f""" <section class="pagehead">
   <div class="offer book bookhead">
    <img src="/images/the-merit-test-cover.webp?v=20261209" width="560" height="840" alt="Cover of The Merit Test by David Park PhD, an evidence-based startup guide. Navy cover with the word MERIT spelled in five white tiles, the R tile in coral and slightly askew.">
    <div>
-    <div class="kicker">Book, coming soon</div>
+    <div class="kicker">Book, out January 4</div>
     <h1 class="ph1">The <span class="mark">Merit Test</span></h1>
     <p class="lede">Five questions to answer before you bet your time and money on a business idea.</p>
     <p><b>It isn't a test you pass. It's a test you put your idea through.</b></p>
-    <p class="soon-note">The book is coming soon. Sign up below to hear when it's out.</p>
+    <p class="soon-note">Out January 4, 2027 on Amazon. Sign up below to hear the day it's out.</p>
    </div>
   </div>
  </section>
@@ -530,7 +530,7 @@ def book_page():
   </div>
  </section>"""
     return page("book/index.html", "The Merit Test | Book | David Park PhD",
-                "The Merit Test by David Park PhD: five questions to answer before you bet your time and money on a business idea. Coming soon.",
+                "The Merit Test by David Park PhD: five questions to answer before you bet your time and money on a business idea. Out January 4, 2027 on Amazon.",
                 body, "Book", image="the-merit-test-cover.webp")
 
 
