@@ -545,7 +545,8 @@ def course_hero(tag, where):
         btns = ('<a class="btn coral" href="/courses/">About the course</a>' if where == "home" else "") + '<a class="btn ghost" href="/resources/">Free worksheets</a>'
         soon = '<p class="soon-note">The course starts soon. Sign up below to hear when episode 1 is out.</p>' if where == "courses" else ""
     else:
-        btns = f'<a class="btn coral" href="{ep_href(first)}">Start with episode 1</a><a class="btn ghost" href="/resources/">Free worksheets</a>'
+        kick = f'https://www.youtube.com/watch?v={COURSE_KICKOFF["youtube"]}'   # the kickoff video (David, 2026-12-21: "Start here!")
+        btns = f'<a class="btn coral" href="{kick}">Start here!</a><a class="btn ghost" href="/resources/">Free worksheets</a>'
         soon = ""
     creds = ('<div class="creds"><span>David Park <b class="phd">PhD</b>, professor of entrepreneurship at Syracuse University</span><span>Poets&amp;Quants Best 40 Under 40 MBA Professor</span><span>Poets&amp;Quants Top 50 Undergrad Business Professor</span><span>SBA Instructor of the Year</span></div>'
              if where == "courses" else "")   # the homepage card leaves out the name and awards (David, 2026-11-05)
@@ -786,7 +787,7 @@ def home_latest():
     out = [x for x in EPISODES if x["youtube"] and ep_href(x)]
     latest = out[-1] if out else EPISODES[0]
     i = EPISODES.index(latest)
-    cards = course_hero("h2", "home") + '\n  <div class="cards course-latest">\n' + "\n".join(card(x) for x in EPISODES[i:i + 2]) + "\n  </div>"
+    cards = course_hero("h2", "home")   # no episode cards on the homepage (David, 2026-12-21)
     if out:
         strip = show_strip or f'<div class="strip">New episode. <a href="{ep_href(latest)}"><b>{e(latest["title"])}</b></a> Watch it now, with its free worksheet.</div>'
     else:
