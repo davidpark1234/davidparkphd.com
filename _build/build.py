@@ -385,7 +385,7 @@ def episodes_index():
 COURSE_SOON = not _YT.get("1")
 
 # The book on Amazon (David, 2026-12-21): "Pre-order on Amazon" until January 4, 2027, then "Buy on Amazon".
-AMAZON_URL = ""  # not live yet (David, 2026-12-22); the Amazon button stays hidden until this is set
+AMAZON_URL = "https://www.amazon.com/dp/B0HWYRD5NN"  # Kindle pre-order (David, 2026-12-22)
 
 
 def amazon_btn():
