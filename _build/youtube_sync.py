@@ -37,6 +37,8 @@ def slugify(t):
 
 
 def norm(t):
+    # TP-222 titles read "[EP1] Question | Evidence-based Entrepreneurship Course": compare the question only
+    t = re.sub(r"^\s*\[ep\s*\d+\]\s*", "", t, flags=re.I).split(" | ")[0]
     return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", t.lower())).strip()
 
 
