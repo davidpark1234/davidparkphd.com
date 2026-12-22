@@ -105,6 +105,14 @@ WORKSHEETS = {
                                  img="worksheet-02-preview.jpg",
                                  panel="Five problems from a place you know, and the one MERIT question to answer next, on one page.",
                                  text="Write down five problems people pay for, wait for or work around in a place you know, star your favorite, and note the one MERIT question you can't answer about it yet. From episode 2, on one page."),
+    "first-customer-sheet": dict(name="First Customer Sheet", ep=3, ep_title="Who Should Be Your First Customer?", pdf="first-customer-sheet.pdf",
+                                 img="worksheet-03-preview.jpg",
+                                 panel="Three groups who have your problem, the four beachhead questions and your ten conversations, on one page.",
+                                 text="Put three groups who have your problem side by side, rate them on the four beachhead questions, and talk to ten people from the group that comes out best. From episode 3."),
+    "interview-question-sheet": dict(name="Interview Question Sheet", ep=4, ep_title="Why Can't You Trust What Customers Tell You?", pdf="interview-question-sheet.pdf",
+                                     img="worksheet-04-preview.jpg",
+                                     panel="Questions about what people did, one small thing to ask for, and a count of how far each person went.",
+                                     text="Plan questions about what people did, not what they say they would do, ask each person for something small, and count how far each one went. From episode 4."),
 }
 
 # Kit (kit.com) form. Set form_id from the form's embed code (Kit > Grow > Landing pages and forms > the form > Embed > HTML).
@@ -218,9 +226,11 @@ def card(ep):
 
 def worksheet_offer(key, link_episode=True):
     w = WORKSHEETS[key]
-    ep = next(x for x in EPISODES if x["n"] == w["ep"])
+    ep = next((x for x in EPISODES if x["n"] == w["ep"]), None) or dict(n=w["ep"], title=w["ep_title"], slug=None)
     kb = round((SITE / "resources" / w["pdf"]).stat().st_size / 1024)
-    goes = f'<a href="{ep_href(ep)}">Episode {ep["n"]}. {e(ep["title"])}</a>' if link_episode else f'Episode {ep["n"]}'
+    href = ep_href(ep) if link_episode else None
+    goes = (f'<a href="{href}">Episode {ep["n"]}. {e(ep["title"])}</a>' if href
+            else f'Episode {ep["n"]}. {e(ep["title"])}' if link_episode else f'Episode {ep["n"]}')
     return f"""  <div class="offer">
    <img src="/images/{w["img"]}" alt="The {e(w["name"])}">
    <div>
