@@ -545,7 +545,7 @@ def course_hero(tag, where):
         btns = ('<a class="btn coral" href="/courses/">About the course</a>' if where == "home" else "") + '<a class="btn ghost" href="/resources/">Free worksheets</a>'
         soon = '<p class="soon-note">The course starts soon. Sign up below to hear when episode 1 is out.</p>' if where == "courses" else ""
     else:
-        kick = f'https://www.youtube.com/watch?v={COURSE_KICKOFF["youtube"]}'   # the kickoff video (David, 2026-12-21: "Start here!")
+        kick = "/courses/#kickoff"   # the Courses page, which starts the kickoff video (David, 2026-12-21)
         btns = f'<a class="btn coral" href="{kick}">Start here!</a><a class="btn ghost" href="/resources/">Free worksheets</a>'
         soon = ""
     creds = ('<div class="creds"><span>David Park <b class="phd">PhD</b>, professor of entrepreneurship at Syracuse University</span><span>Poets&amp;Quants Best 40 Under 40 MBA Professor</span><span>Poets&amp;Quants Top 50 Undergrad Business Professor</span><span>SBA Instructor of the Year</span></div>'
@@ -619,10 +619,10 @@ def shows_index():
 
 def course_watch():
     k = COURSE_KICKOFF
-    return f""" <section class="tight">
+    return f""" <section class="tight" id="kickoff">
   <div class="ep">
    <div>
-    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/{k["youtube"]}" title="{e(k["title"])}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>
+    <div class="player"><iframe id="kickoff-video" src="https://www.youtube-nocookie.com/embed/{k["youtube"]}" title="{e(k["title"])}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>
    </div>
    <aside class="side">
     <div class="panel">
@@ -633,7 +633,19 @@ def course_watch():
     </div>
    </aside>
   </div>
- </section>"""
+ </section>
+ <script>
+ (function () {{
+  function play() {{
+   if (location.hash !== "#kickoff") return;
+   var f = document.getElementById("kickoff-video");
+   if (!f || f.src.indexOf("autoplay=1") > -1) return;
+   f.src += (f.src.indexOf("?") > -1 ? "&" : "?") + "autoplay=1&playsinline=1";
+   document.getElementById("kickoff").scrollIntoView();
+  }}
+  play(); window.addEventListener("hashchange", play);
+ }})();
+ </script>"""
 
 
 def courses_index():
