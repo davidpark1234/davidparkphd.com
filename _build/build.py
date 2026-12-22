@@ -47,48 +47,101 @@ EPISODES = [
     dict(n=1, slug="is-your-business-idea-a-good-opportunity", title="Why a Good Idea Isn't Enough",
          youtube=None, chips=["MERIT"],
          card="Quibi had $1.75 billion and still missed one question. How to tell an idea you like from an opportunity worth pursuing.",
-         lede="A good idea and a good opportunity are two different things. Here's how to tell them apart, before you've bet too much on it.",
-         about=["In 2020, Quibi launched with $1.75 billion and leaders from the top of Hollywood and Silicon Valley, and about six months later it announced it was shutting down. Before the money went in, nobody had answered the one question it all rested on.",
-                "This episode asks what would have to be true for an idea to work, and how sure you really are of each part. It runs Quibi through five questions, MERIT, then does the same for Maya, who wants to cook dinners for families with a new baby, and ends with a short exercise for your own idea."],
+         lede="If you're sure about a business idea, how do you know it's a good opportunity? Ask what would have to be true for it to work, and how sure you really are of each part.",
+         about=["In 2020, Quibi launched with $1.75 billion and leaders from the top of Hollywood and Silicon Valley, and about six months later it announced it was shutting down. Before the money went in, nobody had answered the one question the whole plan rested on.",
+                "This episode shows a different way to look at any idea. Instead of asking whether it's good, ask what would have to be true for it to work, and how sure you really are of each part. It runs Quibi through five questions, MERIT (Market, Edge, Returns, Implementation, Team), then does the same for Maya, a home cook with a dinner-delivery idea, at your own scale."],
          merit=[("M", "Market", "Do enough people want it, badly enough?"),
                 ("E", "Edge", "Why would they pick yours over what they do now?"),
                 ("R", "Returns", "Will it make enough money to be worth it?"),
                 ("I", "Implementation", "Can you build it and deliver it?"),
                 ("T", "Team", "Are you the right people to do it?")],
-         chapters=[("0:00", "Quibi's $1.75 billion question"), ("0:57", "A good idea or a good opportunity?"),
-                   ("1:30", "Quibi, part by part"), ("3:02", "Maya's idea, at your own scale"), ("5:15", "Back to Quibi"),
-                   ("5:53", "The MERIT test"), ("6:20", "Recap"), ("6:38", "Try this"), ("7:04", "The worksheet, and what's next")],
+         chapters=[("0:00", "Quibi's $1.75 billion question"), ("0:59", "A good idea or a good opportunity?"), ("1:31", "Quibi, part by part"),
+                   ("3:08", "Maya's idea, at your own scale"), ("4:02", "Knowing vs. feeling sure"), ("4:44", "How big is \"enough\"?"),
+                   ("5:11", "A weak spot isn't a failed exam"), ("6:21", "Who would you sell to first?"), ("6:56", "Found or built"),
+                   ("7:06", "Back to Quibi"), ("7:42", "The MERIT test"), ("8:06", "Recap"), ("8:24", "Try this"),
+                   ("8:49", "The worksheet, and what's next")],
          worksheet="what-has-to-be-true",
-         sources_title="Sources for the Quibi story",
-         sources=[('Anthony Ha, TechCrunch, April 5, 2020, "Quibi launches its mobile streaming service in the middle of the quarantine era"', "https://techcrunch.com/2020/04/05/quibi-launches-its-mobile-streaming-service-in-the-middle-of-the-quarantine-era"),
+         sources_title="Sources",
+         sources=[("Cooper, A. C., Woo, C. Y., & Dunkelberg, W. C. (1988). Entrepreneurs' perceived chances for success. Journal of Business Venturing, 3(2), 97-108 (2,994 NFIB members surveyed in 1985; how sure they felt, not who succeeded)", "https://doi.org/10.1016/0883-9026(88)90020-1"),
+                  ("Denrell, J. (2003). Vicarious learning, undersampling of failure, and the myths of management. Organization Science, 14(3), 227-243", "https://doi.org/10.1287/orsc.14.2.227.15164"),
+                  ('Anthony Ha, TechCrunch, April 5, 2020, "Quibi launches its mobile streaming service in the middle of the quarantine era"', "https://techcrunch.com/2020/04/05/quibi-launches-its-mobile-streaming-service-in-the-middle-of-the-quarantine-era/"),
                   ('Associated Press, October 21, 2020, "Short-video app Quibi shutting down just months after launch"', "https://www.ksat.com/business/2020/10/21/short-video-app-quibi-shutting-down-just-months-after-launch/"),
                   ('Quibi, October 21, 2020, "An open letter from Quibi" (archived copy)', "http://web.archive.org/web/20201022230831/https://quibi-hq.medium.com/an-open-letter-from-quibi-8af6b415377f"),
                   ('NBC News, October 22, 2020, "A look at why Quibi failed so soon after launching" (subscriber figures as reported, and the Katzenberg quote)', "https://www.nbcnews.com/business/business-news/look-why-quibi-failed-so-soon-after-launching-n1244312")],
-         note="Maya is an illustrative example."),
+         note="Maya is an illustrative example, and her numbers are illustrative. Photo of Jeffrey Katzenberg by World Travel & Tourism Council, CC BY 2.0."),
     dict(n=2, slug="where-do-good-opportunities-come-from", title="Where Do Good Opportunities Come From?",
          youtube=None, chips=["Market", "MERIT"],
          card="Why some people spot opportunities everyone else misses, and where to look for your own.",
-         lede="Good opportunities rarely come from trying to think one up. Here's where they usually start, and how to tell whether one is any good.",
-         about=["Before Gymshark, Ben Francis tried apps and a website. What worked was a problem he had himself: he couldn't find gym clothes that fit, so he started sewing his own in his family's garage.",
-                "This episode shows where good opportunities usually start: a real problem people already pay for, wait for or work around, in a place you know better than most, at a moment when something has changed. It looks at research on user entrepreneurs, then introduces MERIT, the five questions this series uses to judge an idea, and runs the Gymshark garage through it."],
+         lede="Good opportunities rarely come from trying to think one up. Here's where they usually start, and how to find five problems of your own.",
+         about=["Ben Francis tried phone apps and a social network before he started sewing gym tops in his family's garage. Only the garage became Gymshark.",
+                "This episode looks at where good opportunities really come from: a problem people already pay for, wait for or work around, in a place you know better than most, at a moment when something has just changed. Then it runs the garage through the MERIT test, and you find five problems of your own."],
          merit=[("M", "Market", "Who is the customer, how many are there, and will they pay?"),
                 ("E", "Edge", "Why you, and what stops others copying you once it works?"),
                 ("R", "Returns", "Does the price cover the cost, and is it worth it for you?"),
                 ("I", "Implementation", "Can you build it, reach the people who want it and deliver?"),
                 ("T", "Team", "Do you have the skills it takes, and who do you need to bring in?")],
-         chapters=[("0:00", "Two people, one question"), ("0:55", "Where Gymshark came from"), ("1:57", "How you know a problem is real"),
-                   ("2:24", "The person with the problem"), ("3:20", "From a fix to a business"), ("3:52", "What MERIT is"),
-                   ("4:55", "The garage, letter by letter"), ("5:57", "What happened next"), ("6:49", "Finding yours"), ("7:50", "Next time")],
+         chapters=[("0:00", "The garage that became Gymshark"), ("0:41", "Where it came from"), ("1:40", "Why now?"),
+                   ("2:06", "How you know a problem is real"), ("2:29", "What you know decides what you see"), ("4:04", "From a fix to a business"),
+                   ("4:35", "What MERIT is"), ("4:53", "The garage, letter by letter"), ("6:05", "What happened next"),
+                   ("6:50", "Finding yours"), ("8:18", "Next time")],
          worksheet="problem-journal-page",
          sources_title="Sources",
-         sources=[("Shah, S. K., & Tripsas, M. (2007). The accidental entrepreneur: The emergent and collective process of user entrepreneurship. Strategic Entrepreneurship Journal, 1(1-2), 123-140", "https://doi.org/10.1002/sej.15"),
-                  ("Park, Rha, Shah and Chattopadhyay (2024), Industrial and Corporate Change, 33(1), 64-89", "https://doi.org/10.1093/icc/dtad072"),
-                  ('Gymshark, "The Official Gymshark Story" (the company\'s own account)', "https://www.gymshark.com/blog/article/the-official-gymshark-story"),
-                  ("Forbes Australia, April 7, 2023, on Ben Francis and Gymshark", "https://www.forbes.com.au/news/billionaires/forbes-rich-list-gymshark-founder-ben-francis-rise-to-success/"),
-                  ("Mark Sweney, The Guardian, July 3, 2026 (the 2020 valuation of 1.25 billion pounds)", "https://www.theguardian.com/business/2026/jul/03/gymshark-founder-ben-francis-stake-us-private-equity-firm")],
-         note="The nurse is an illustrative example. Money is given in US dollars, converted from pounds at about $1.50 to the pound."),
-    dict(n=3, slug=None, title="Who Should Be Your First Customer?", youtube=None, chips=["Market"],
-         card="Why the first customer you pick matters more than the size of the market, and how to choose the one to start with."),
+         sources=[('Gymshark, "The Official Gymshark Story" (the company\'s own account)', "https://www.gymshark.com/blog/article/the-official-gymshark-story"),
+                  ("Forbes Australia, April 7, 2023, on Ben Francis and Gymshark (valuation from the 2020 deal as reported)", "https://www.forbes.com.au/news/billionaires/forbes-rich-list-gymshark-founder-ben-francis-rise-to-success/"),
+                  ('Sequoia Capital, "Writing a Business Plan" ("why now?")', "https://www.sequoiacap.com/article/writing-a-business-plan/"),
+                  ("Eckhardt, J. T., & Shane, S. A. (2003). Opportunities and entrepreneurship. Journal of Management, 29(3), 333-349", "https://doi.org/10.1016/S0149-2063(02)00225-8"),
+                  ("Shane, S. (2000). Prior knowledge and the discovery of entrepreneurial opportunities. Organization Science, 11(4), 448-469", "https://doi.org/10.1287/orsc.11.4.448.14602"),
+                  ("Shah, S. K., & Tripsas, M. (2007). The accidental entrepreneur: The emergent and collective process of user entrepreneurship. Strategic Entrepreneurship Journal, 1(1-2), 123-140", "https://doi.org/10.1002/sej.15"),
+                  ("Park, Rha, Shah and Chattopadhyay (2024), Industrial and Corporate Change, 33(1), 64-89", "https://doi.org/10.1093/icc/dtad072")],
+         note="Money is given in US dollars, converted from pounds at about $1.50 to the pound."),
+    dict(n=3, slug="who-should-be-your-first-customer", title="Who Should Be Your First Customer?",
+         youtube=None, chips=["Market"],
+         card="Why the first customer you pick matters more than the size of the market, and how to choose the one to start with.",
+         lede="Not every customer is the right first customer. Here's how to pick the group to start with, and why that choice matters so much.",
+         about=["In 2009 Hoka brought out a running shoe people called a clown shoe, while the whole market was buying thin, barefoot-style shoes. It didn't try to win everyone. It won ultrarunners first, the people who had the problem worst, and they led everyday runners to it.",
+                "This episode shows how to pick your first customer: the group already doing the most about the problem, that you can reach, that talks to each other and leads to the next group. Then you rate three groups for your own idea and pick one."],
+         merit=[("M", "Market", "Who is the customer, how many are there, and will they pay?"),
+                ("E", "Edge", "Why you, and what stops others copying you once it works?"),
+                ("R", "Returns", "Does the price cover the cost, and is it worth it for you?"),
+                ("I", "Implementation", "Can you build it, reach the people who want it and deliver?"),
+                ("T", "Team", "Do you have the skills it takes, and who do you need to bring in?")],
+         chapters=[("0:00", "The clown shoe"), ("0:51", "The first group"), ("1:40", "Why them"), ("2:10", "Why the first group matters"),
+                   ("2:51", "How to spot them"), ("3:24", "A study at 3M"), ("3:55", "Where to find them"), ("4:35", "One race, and the beachhead"),
+                   ("5:27", "Why the last one matters"), ("6:15", "Moving inland"), ("6:52", "What it means"), ("7:22", "Your turn"),
+                   ("8:47", "Next time")],
+         worksheet="first-customer-sheet",
+         sources_title="Sources",
+         sources=[('Gordy Megroz, Outside, December 2013, "The Clown Shoe That\'s Changing Minimalist Running"', "https://www.outsideonline.com/outdoor-gear/run/clown-shoe-thats-changing-minimalist-running/"),
+                  ("Deckers Outdoor Corporation (Deckers Brands), Form 10-K for the fiscal year ended March 31, 2026 (Hoka net sales)", "https://www.sec.gov/Archives/edgar/data/910521/000162828026037664/deck-20260331.htm"),
+                  ("Lilien, G. L., Morrison, P. D., Searls, K., Sonnack, M., & von Hippel, E. (2002). Performance assessment of the lead user idea-generation process for new product development. Management Science, 48(8), 1042-1059", "https://doi.org/10.1287/mnsc.48.8.1042.171"),
+                  ("von Hippel, E., Franke, N., & Prügl, R. (2009). Pyramiding: Efficient search for rare subjects. Research Policy, 38(9), 1397-1406", "https://doi.org/10.1016/j.respol.2009.07.005"),
+                  ("Goldenberg, J., Libai, B., & Muller, E. (2002). Riding the saddle: How cross-market communications can create a major slump in sales. Journal of Marketing, 66(2), 1-16", "https://doi.org/10.1509/jmkg.66.2.1.18472")],
+         note="The beachhead idea is from Geoffrey Moore's Crossing the Chasm (1991). Money is given in US dollars."),
+    dict(n=4, slug="why-cant-you-trust-what-customers-tell-you", title="Why Can't You Trust What Customers Tell You?",
+         youtube=None, chips=["Market"],
+         card="Why what people say about your idea can mislead you, and what to ask instead.",
+         lede="What customers tell you costs them nothing to say. Here's why asking more people doesn't fix it, and three things to do instead.",
+         about=["In 1985 Coca-Cola asked nearly 200,000 people which cola tasted better, and most picked a new, sweeter Coke. The company replaced its 99-year-old recipe. Seventy-nine days later, the original was back. Nobody had lied.",
+                "This episode shows why what customers tell you is cheap talk, because saying it costs them nothing, and why asking more people doesn't fix it (a charity daffodil study at Cornell). Then three things to do instead: ask about the past, ask for a commitment, and ask what they'd give up. You finish with ten conversations to run on your own idea."],
+         merit=[("M", "Market", "Who is the customer, how many are there, and will they pay?"),
+                ("E", "Edge", "Why you, and what stops others copying you once it works?"),
+                ("R", "Returns", "Does the price cover the cost, and is it worth it for you?"),
+                ("I", "Implementation", "Can you build it, reach the people who want it and deliver?"),
+                ("T", "Team", "Do you have the skills it takes, and who do you need to bring in?")],
+         chapters=[("0:00", "What Coca-Cola heard"), ("0:44", "The tests and the phone calls"), ("1:48", "What the taste tests missed"),
+                   ("2:20", "Cheap talk"), ("3:05", "Why asking more people doesn't fix it"), ("5:00", "Three things to do instead"),
+                   ("5:46", "The Mom Test"), ("6:16", "Ask for a commitment"), ("6:55", "Ask what they'd give up"), ("7:12", "The answer"),
+                   ("7:49", "Your turn"), ("9:04", "What to test first")],
+         worksheet="interview-question-sheet",
+         sources_title="Sources",
+         sources=[('The Coca-Cola Company, "New Coke: The Most Memorable Marketing Blunder Ever?" (company history page)', "https://www.coca-colacompany.com/about-us/history/new-coke-the-most-memorable-marketing-blunder-ever"),
+                  ('Christopher Klein, HISTORY, "Why Coca-Cola\'s \'New Coke\' Flopped" (2015, updated)', "https://www.history.com/news/why-coca-cola-new-coke-flopped"),
+                  ('Epley, N., & Dunning, D. (2000). Feeling "holier than thou": Are self-serving assessments produced by errors in self- or social prediction? Journal of Personality and Social Psychology, 79(6), 861-875', "https://doi.org/10.1037/0022-3514.79.6.861"),
+                  ("Webb, T. L., & Sheeran, P. (2006). Does changing behavioral intentions engender behavior change? A meta-analysis of the experimental evidence. Psychological Bulletin, 132(2), 249-268", "https://doi.org/10.1037/0033-2909.132.2.249"),
+                  ("Morwitz, V. G., Steckel, J. H., & Gupta, A. (2007). When do purchase intentions predict sales? International Journal of Forecasting, 23(3), 347-364", "https://doi.org/10.1016/j.ijforecast.2007.05.015"),
+                  ("Ouellette, J. A., & Wood, W. (1998). Habit and intention in everyday life: The multiple processes by which past behavior predicts future behavior. Psychological Bulletin, 124(1), 54-74", "https://doi.org/10.1037/0033-2909.124.1.54"),
+                  ("Rob Fitzpatrick, The Mom Test (2013)", "https://www.momtestbook.com/")],
+         note="The daffodil study is Epley and Dunning (2000)."),
 ]
 
 # YouTube ids, set by hand or by _build/youtube_sync.py when the episode goes public. Keys are episode numbers.
@@ -103,8 +156,8 @@ WORKSHEETS = {
                                 text="Write down what a business depends on, and see which parts you know and which you only believe. The five MERIT questions and the exercise from episode 1, on one page."),
     "problem-journal-page": dict(name="Problem Journal Page", ep=2, pdf="problem-journal-page.pdf",
                                  img="worksheet-02-preview.jpg",
-                                 panel="Five problems from a place you know, and the one MERIT question to answer next, on one page.",
-                                 text="Write down five problems people pay for, wait for or work around in a place you know, star your favorite, and note the one MERIT question you can't answer about it yet. From episode 2, on one page."),
+                                 panel="Five problems from a place you know, and the one MERIT question to answer next.",
+                                 text="Write down five problems people pay for, wait for or work around in a place you know, star your favorite, and note the one MERIT question you can't answer about it yet. From episode 2."),
     "first-customer-sheet": dict(name="First Customer Sheet", ep=3, ep_title="Who Should Be Your First Customer?", pdf="first-customer-sheet.pdf",
                                  img="worksheet-03-preview.jpg",
                                  panel="Three groups who have your problem, the four beachhead questions and your ten conversations, on one page.",
@@ -211,7 +264,8 @@ def ep_href(ep):
 
 def card(ep):
     href = ep_href(ep)
-    top = f'<img src="/images/ep{ep["n"]:02d}-thumbnail.jpg" alt="Episode {ep["n"]} thumbnail">' if href else '<div class="ph grid">Coming next</div>'
+    src = f'https://i.ytimg.com/vi/{ep["youtube"]}/hqdefault.jpg' if ep.get("youtube") else f'/images/ep{ep["n"]:02d}-thumbnail.jpg'
+    top = f'<img src="{src}" alt="Episode {ep["n"]} thumbnail">' if href else '<div class="ph grid">Coming next</div>'
     inner = f"""
     {top}
     <div class="body">
@@ -291,7 +345,7 @@ def episode_page(ep, nxt):
    <div class="panel">
     <div class="kicker">Next episode</div>
     <h3>{ntitle}</h3>
-    <p>{e(nxt["card"])}{"" if nhref else " Coming soon."}</p>
+    <p>{e(nxt["card"])}{"" if nhref else (" Coming soon." if nxt["card"] else "Coming soon.")}</p>
    </div>
   </aside>
  </div>"""
@@ -325,6 +379,9 @@ def episodes_index():
 # The Merit Test course stays "coming soon" until episode 1 is public on the David Park PhD channel (WD-61): youtube_sync.py
 # then records its id and the banner, the course page and the homepage course row switch to the episodes by themselves.
 COURSE_SOON = not _YT.get("1")
+# The kickoff video and the YouTube course (playlist) for the Courses page (2026-12-21). The kickoff stays off the Shows page.
+COURSE_KICKOFF = dict(youtube="Rm9-HTZ8UVQ", title="How to Test a Business Idea Before You Bet Years on It")
+COURSE_PLAYLIST = "https://www.youtube.com/playlist?list=PLWff3nWilJIU"
 
 # Show episodes and other full videos from the channel, written by youtube_sync.py (newest first).
 _VID = json.loads((SITE / "_build" / "videos.json").read_text()) if (SITE / "_build" / "videos.json").exists() else {}
@@ -342,7 +399,7 @@ def merit_cover():
 
 def show_videos():
     """Show episodes that are out, newest first (a video still without a date goes last)."""
-    return sorted(VIDEOS, key=lambda v: v["published"] or "", reverse=True)
+    return sorted((v for v in VIDEOS if v["id"] != COURSE_KICKOFF["youtube"]), key=lambda v: v["published"] or "", reverse=True)
 
 
 def when(v):
@@ -559,6 +616,25 @@ def shows_index():
     return page("shows/index.html", "Shows | David Park PhD", "Short business shows from David Park PhD: the news, company stories and the research behind them.", body, "Shows")
 
 
+def course_watch():
+    k = COURSE_KICKOFF
+    return f""" <section class="tight">
+  <div class="ep">
+   <div>
+    <div class="player"><iframe src="https://www.youtube-nocookie.com/embed/{k["youtube"]}" title="{e(k["title"])}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>
+   </div>
+   <aside class="side">
+    <div class="panel">
+     <div class="kicker">Start here</div>
+     <h3>{e(k["title"])}</h3>
+     <p>A short kickoff: what the course does, the five MERIT questions and the four parts. Then start with episode 1. New episodes every day at 4 PM Eastern.</p>
+     <a class="btn coral" href="{COURSE_PLAYLIST}">Watch the course on YouTube</a>
+    </div>
+   </aside>
+  </div>
+ </section>"""
+
+
 def courses_index():
     parts = []
     for i, (name, a, bb) in enumerate(PARTS, 1):
@@ -572,6 +648,7 @@ def courses_index():
     body = f""" <section class="pagehead tight-top">
 {course_hero("h1", "courses")}
  </section>
+ {"" if COURSE_SOON else course_watch()}
  {"" if COURSE_SOON else chr(10).join([' <section class="tight">', '  <div class="cards">', chr(10).join(card(x) for x in EPISODES), '  </div>', ' </section>'])}
  <section>
   <div class="topics">
@@ -771,7 +848,8 @@ def main():
     eps = [x for x in EPISODES]
     for i, ep in enumerate(eps):
         if ep_href(ep):
-            urls.append(episode_page(ep, eps[i + 1] if i + 1 < len(eps) else None))
+            nxt = eps[i + 1] if i + 1 < len(eps) else dict(n=ep["n"] + 1, title=COURSE_TITLES[ep["n"]], slug=None, card="")
+            urls.append(episode_page(ep, nxt))
     urls += signup_pages() if SIGNUP_LIVE else []
     if SIGNUP_SHOWN and not SIGNUP_LIVE:
         signup_pages()
