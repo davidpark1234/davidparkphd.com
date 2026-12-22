@@ -166,6 +166,10 @@ WORKSHEETS = {
                                      img="worksheet-04-preview.jpg",
                                      panel="Questions about what people did, one small thing to ask for, and a count of how far each person went.",
                                      text="Plan questions about what people did, not what they say they would do, ask each person for something small, and count how far each one went. From episode 4."),
+    "persevere-pivot-or-perish-sheet": dict(name="Persevere, Pivot or Perish Sheet", ep=6, ep_title="When Should You Change or Drop Your Business Idea?", pdf="persevere-pivot-or-perish-sheet.pdf",
+                                            img="worksheet-06-preview.jpg",
+                                            panel="Your pass mark and your stop line side by side, written before the result comes in.",
+                                            text="Write your pass mark and your stop line side by side before the result comes in, then hold the result against them and decide to persevere, pivot or perish. From episode 6."),
 }
 
 # Kit (kit.com) form. Set form_id from the form's embed code (Kit > Grow > Landing pages and forms > the form > Embed > HTML).
