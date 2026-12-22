@@ -173,7 +173,7 @@ SIGNUP = dict(form_id="10049880")
 SIGNUP_LIVE = bool(SIGNUP["form_id"])
 SIGNUP_SHOWN = SIGNUP_LIVE or os.environ.get("PREVIEW") == "1"
 
-NAV = [("Shows", "/shows/"), ("Courses", "/courses/"), ("Resources", "/resources/"), ("Book", "/book/"), ("About", "/about.html")]
+NAV = [("Shows", "/shows/"), ("Courses", "/courses/"), ("Book", "/book/"), ("Resources", "/resources/"), ("About", "/about.html")]
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,800&family=Oswald:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">'
 FOOTER = """<footer>
  <div class="wrap">
@@ -379,6 +379,21 @@ def episodes_index():
 # The Merit Test course stays "coming soon" until episode 1 is public on the David Park PhD channel (WD-61): youtube_sync.py
 # then records its id and the banner, the course page and the homepage course row switch to the episodes by themselves.
 COURSE_SOON = not _YT.get("1")
+
+# The book on Amazon (David, 2026-12-21): "Pre-order on Amazon" until January 4, 2027, then "Buy on Amazon".
+AMAZON_URL = ""  # not live yet (David, 2026-12-22); the Amazon button stays hidden until this is set
+
+
+def amazon_btn():
+    label = "Pre-order on Amazon" if date.today() < date(2027, 1, 4) else "Buy on Amazon"
+    return f'<a class="btn coral" href="{AMAZON_URL}" target="_blank" rel="noopener">{label}</a>' if AMAZON_URL else ""
+
+
+def home_book_buttons():
+    """Homepage book block: Amazon first once the listing is live, otherwise Learn more is the main button."""
+    if AMAZON_URL:
+        return amazon_btn() + '<a class="btn ghost" href="/book/">Learn more</a>'
+    return '<a class="btn coral" href="/book/">Learn more</a>'
 # The kickoff video and the YouTube course (playlist) for the Courses page (2026-12-21). The kickoff stays off the Shows page.
 COURSE_KICKOFF = dict(youtube="Rm9-HTZ8UVQ", title="How to Test a Business Idea Before You Bet Years on It")
 COURSE_PLAYLIST = "https://www.youtube.com/playlist?list=PLWff3nWilJIU"
@@ -500,7 +515,7 @@ def home_show_cards():
 
 
 def home_hub():
-    """The four picture cards under the headline: Shows, Courses, Resources, Book (option A, David, 2026-12-06)."""
+    """The four picture cards under the headline: Shows, Courses, Book, Resources (option A; Book before Resources, David, 2026-12-22, David, 2026-12-06)."""
     from datetime import date as _d
     vids = show_videos()
     show_img = (f'<img src="https://i.ytimg.com/vi/{vids[0]["id"]}/hqdefault.jpg" alt="">' if vids
@@ -513,10 +528,10 @@ def home_hub():
          "Short shows on business news and company stories, checked against the research.", "Watch the shows"),
         ("/courses/", '<div class="hgrid"><img src="/images/david-park-headshot.webp" alt=""></div>', course_tag, "Courses",
          "Evidence-Based Entrepreneurship, a free course in 19 short episodes.", "See the course"),
-        ("/resources/", '<div class="paperbg"><img class="sheet" src="/images/worksheet-01-preview.jpg" alt=""></div>', "Free · no sign-up", "Resources",
-         "Free worksheets, the MERIT workbook and the Startup Financials tool.", "Get the resources"),
         ("/book/", '<div class="paperbg"><img class="cover" src="/images/the-merit-test-cover.webp" alt=""></div>', book_tag, "Book",
          "The MERIT Test: how to know if your business idea is worth the bet.", "About the book"),
+        ("/resources/", '<div class="paperbg"><img class="sheet" src="/images/worksheet-01-preview.jpg" alt=""></div>', "Free · no sign-up", "Resources",
+         "Free worksheets, the MERIT workbook and the Startup Financials tool.", "Get the resources"),
     ]
     out = "".join(f"""
   <a class="hc" href="{h}">{img}<div class="b"><h3>{t}</h3><p>{d}</p><span class="go">{c} →</span></div></a>"""
@@ -575,6 +590,7 @@ def book_page():
     <p class="lede">How to Know If Your Business Idea Is Worth the Bet</p>
     <p><b>It isn't a test you pass. It's a test you put your idea through.</b></p>
     <p class="soon-note">Out January 4, 2027 on Amazon. Sign up below to hear the day it's out.</p>
+    {"<p>" + amazon_btn() + "</p>" if AMAZON_URL else ""}
    </div>
   </div>
  </section>
@@ -822,6 +838,7 @@ def sync_shared(path, active=None):
         s = re.sub(r"<!-- latest -->.*?<!-- /latest -->", lambda m: latest, s, count=1, flags=re.S)
         s = re.sub(r"<!-- shows -->.*?<!-- /shows -->", lambda m: home_show_cards(), s, count=1, flags=re.S)
         s = re.sub(r"<!-- hub -->.*?<!-- /hub -->", lambda m: home_hub(), s, count=1, flags=re.S)
+        s = re.sub(r"<!-- amazon -->.*?<!-- /amazon -->", lambda m: "<!-- amazon -->" + home_book_buttons() + "<!-- /amazon -->", s, count=1, flags=re.S)
     p.write_text(s)
 
 
