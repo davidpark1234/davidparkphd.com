@@ -459,7 +459,7 @@ def home_hub():
         ("/resources/", '<div class="paperbg"><img class="sheet" src="/images/worksheet-01-preview.jpg" alt=""></div>', "Free · no sign-up", "Resources",
          "Free worksheets, the MERIT workbook and the Startup Financials tool.", "Get the resources"),
         ("/book/", '<div class="paperbg"><img class="cover" src="/images/the-merit-test-cover.webp" alt=""></div>', book_tag, "Book",
-         "The MERIT Test: five questions to answer before you bet on a business idea.", "About the book"),
+         "The MERIT Test: how to know if your business idea is worth the bet.", "About the book"),
     ]
     out = "".join(f"""
   <a class="hc" href="{h}">{img}<div class="b"><h3>{t}</h3><p>{d}</p><span class="go">{c} →</span></div></a>"""
@@ -514,7 +514,7 @@ def book_page():
    <div>
     <div class="kicker">Book, out January 4</div>
     <h1 class="ph1">The <span class="mark">Merit Test</span></h1>
-    <p class="lede">Five questions to answer before you bet your time and money on a business idea.</p>
+    <p class="lede">How to Know If Your Business Idea Is Worth the Bet</p>
     <p><b>It isn't a test you pass. It's a test you put your idea through.</b></p>
     <p class="soon-note">Out January 4, 2027 on Amazon. Sign up below to hear the day it's out.</p>
    </div>
@@ -540,7 +540,7 @@ def book_page():
   </div>
  </section>"""
     return page("book/index.html", "The Merit Test | Book | David Park PhD",
-                "The Merit Test by David Park PhD: five questions to answer before you bet your time and money on a business idea. Out January 4, 2027 on Amazon.",
+                "The Merit Test by David Park PhD: how to know if your business idea is worth the bet. Out January 4, 2027 on Amazon.",
                 body, "Book", image="the-merit-test-cover.webp")
 
 
