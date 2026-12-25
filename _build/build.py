@@ -222,10 +222,10 @@ WORKSHEETS = {
         img="business-plan-map-preview.jpg",
         panel="Each part of a business plan, the episodes that teach it and the sheets to fill first.",
         text="For each part of a standard business plan, see which episodes teach it, which free sheets to fill first and what to bring from them. From episode 18."),
-    "go-change-or-stop-sheet": dict(name="Go, Change or Stop Sheet", ep=19, ep_title="Is It Worth It for You?", pdf="go-change-or-stop-sheet.pdf",
+    "worth-it-to-you-sheet": dict(name="Worth It to You Sheet", ep=19, ep_title="Is It Worth It for You?", pdf="worth-it-to-you-sheet.pdf",
         img="worksheet-19-preview.jpg",
-        panel="The five questions, your numbers, your decision and the guess that would reverse it.",
-        text="Walk the five questions with what you know and what you don't, then write your decision and the one guess that would reverse it. From episode 19."),
+        panel="What it would have to become, the price of trying, your honest odds and your next step.",
+        text="Write what the business would have to become, work out the price of trying and your honest odds, then set your next step's limit, pass mark and stop line before you begin. From episode 19."),
 }
 
 # Kit (kit.com) form. Set form_id from the form's embed code (Kit > Grow > Landing pages and forms > the form > Embed > HTML).
