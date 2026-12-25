@@ -474,7 +474,11 @@ def merit_cover():
 
 def show_videos():
     """Show episodes that are out, newest first (a video still without a date goes last)."""
-    return sorted((v for v in VIDEOS if v["id"] != COURSE_KICKOFF["youtube"]), key=lambda v: v["published"] or "", reverse=True)
+    # Course videos (the kickoff, any "[EPn] ... | Evidence-based Entrepreneurship Course" title, any id in youtube.json) stay off Shows (David, 2026-12-25).
+    course_ids = {COURSE_KICKOFF["youtube"], *_YT.values()}
+    def is_course(v):
+        return v["id"] in course_ids or re.search(r"evidence-based entrepreneurship course|^\s*\[ep\s*\d+\]", v["title"], re.I)
+    return sorted((v for v in VIDEOS if not is_course(v)), key=lambda v: v["published"] or "", reverse=True)
 
 
 def when(v):
